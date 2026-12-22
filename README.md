@@ -15,16 +15,21 @@ A small catalogue for your own projects: categories and subcategories, statuses,
 1. Create a database and a user. An existing database works too, since the tables are prefixed.
 2. Copy `config.sample.php` to `config.php` and fill in your details.
 3. Upload the folder under any name you like, for example `/acio`.
-4. Open `/acio/admin/` and choose the admin password.
+4. Open `/acio/` and choose the admin password. That is also the address of the admin panel from then on.
 
 ## Moving the admin panel
 
-The admin panel can live in any folder:
+The admin panel opens at Acio's own folder, whatever you call it. To have it somewhere else:
 
-- **Another name:** rename `admin/` to whatever you like. Nothing else needs to change.
-- **Another place:** move the folder and edit the path in its `index.php`, so that it points to Acio's `inc/panel.php`.
+1. Create a folder anywhere on your site with an `index.php` that points to Acio's `inc/panel.php`:
 
-The rest of Acio must stay together, in a folder your web server can reach, because the images and styles are served from there.
+   ```php
+   <?php require __DIR__ . '/../acio/inc/panel.php';
+   ```
+
+2. Set `'admin_here' => false` in `config.php`, so that Acio's folder answers with a 404.
+
+Acio itself must stay in a folder your web server can reach, because the styles are served from there.
 
 ## Two-factor authentication
 
@@ -32,7 +37,7 @@ Turn it on in **Settings**. After the password, the admin panel will ask for a 6
 
 If you lose both your phone and the codes, delete the `totp_secret` row from the `acio_settings` table.
 
-For single sign-on, put a service such as Cloudflare Access in front of the admin folder.
+For single sign-on, put a service such as Cloudflare Access in front of the admin panel.
 
 ## Hiding Acio's folder
 

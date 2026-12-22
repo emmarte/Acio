@@ -6,7 +6,7 @@ namespace Acio;
 use Pdo\Mysql;
 use RuntimeException;
 
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 const ROOT = __DIR__ . '/..';
 
 require_once __DIR__ . '/Status.php';

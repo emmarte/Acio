@@ -1,4 +1,8 @@
 <?php
-// Acio has no public page of its own, and this folder does not say where the admin panel is.
-http_response_code(404);
-echo 'Not found.';
+// The admin panel lives here. To have it somewhere else, see "Moving the admin panel" in the README.
+$config = is_file(__DIR__ . '/config.php') ? require __DIR__ . '/config.php' : [];
+if (($config['admin_here'] ?? true) === false) {
+    http_response_code(404);
+    exit('Not found.');
+}
+require __DIR__ . '/inc/panel.php';

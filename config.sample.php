@@ -14,6 +14,8 @@ return [
     // Web path of this folder, without a trailing slash, for example '/acio'.
     // null works it out; set it if your server uses aliases or symbolic links.
     'base_url' => null,
+    // false closes the admin panel in this folder, once you have it somewhere else.
+    'admin_here' => true,
     // Where the images are stored and their web address. null means Acio's own uploads
     // folder. Set both to keep Acio's folder name out of your public pages, for example
     // __DIR__ . '/../images' and '/images'. The folder has to exist.

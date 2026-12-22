@@ -1,5 +1,5 @@
 <?php
-/** Front controller of the admin panel. It is loaded by admin/index.php, wherever that lives. */
+/** Front controller of the admin panel. It is loaded by Acio's index.php, or by one in any other folder. */
 declare(strict_types=1);
 
 namespace Acio;
