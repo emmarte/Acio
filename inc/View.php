@@ -3,48 +3,54 @@ declare(strict_types=1);
 
 namespace Acio;
 
-/** Pinta el listado público: filtros, plantilla de ficha y estadísticas. */
+/** Ejecuta un shortcode sin tumbar nunca la página que lo incluye. */
+function guard(callable $work, mixed $fallback): mixed
+{
+    try {
+        return $work();
+    } catch (\Throwable $error) {
+        error_log('acio: ' . $error->getMessage());
+        return $fallback;
+    }
+}
+
+/** Convierte proyectos en HTML sin estilos. Lo usan los shortcodes de acio.php. */
 final class View
 {
-    public const string DEFAULT_HEADER = '<div class="acio-grid">';
-    public const string DEFAULT_FOOTER = '</div>';
+    public const string DEFAULT_HEADER = '<ul class="acio-lista">';
+    public const string DEFAULT_FOOTER = '</ul>';
     public const string DEFAULT_TEMPLATE = <<<'HTML'
-        <article class="acio-card" id="acio-{id}">
+        <li class="acio-proyecto acio-{clase}">
           {imagen}
-          <div class="acio-body">
-            <h3>{enlace}</h3>
-            <p class="acio-meta">{datos}</p>
-            <div class="acio-desc">{descripcion}</div>
-            <p class="acio-foot">{etiqueta} {fechas}</p>
-            <p class="acio-cats">{categorias}</p>
-          </div>
-        </article>
+          <h3>{enlace}</h3>
+          {?descripcion}<div>{descripcion}</div>{/descripcion}
+          <p>{estado}{?fechas} · {fechas}{/fechas}</p>
+          {?categorias}<p>{categorias}</p>{/categorias}
+        </li>
         HTML;
 
-    /** Marcadores de la plantilla. */
     public const array TAGS = [
-        '{id}' => 'Número de la ficha',
+        '{id}' => 'Número del proyecto',
         '{tema}' => 'Tema',
         '{titulo}' => 'Título del sitio',
+        '{tipo}' => 'Tipo de sitio',
         '{url}' => 'Dirección web',
+        '{enlace}' => 'Tema enlazado, o sin enlace si no hay dirección',
         '{descripcion}' => 'Descripción',
-        '{ruta-imagen}' => 'Ruta de la imagen',
+        '{imagen}' => 'Etiqueta <img> completa, o nada si no hay imagen',
+        '{ruta-imagen}' => 'Solo la ruta de la imagen',
         '{ancho}' => 'Ancho de la imagen',
         '{alto}' => 'Alto de la imagen',
         '{categorias}' => 'Categorías con su ruta',
-        '{tipo}' => 'Tipo de sitio',
+        '{estado}' => 'Activo, Próximo o Cerrado',
+        '{clase}' => 'activo, proximo o cerrado, para usar como clase CSS',
         '{apertura}' => 'Fecha de apertura',
         '{cierre}' => 'Fecha de cierre',
-        '{estado}' => 'Estado en texto',
-        '{imagen}' => 'Imagen enlazada, o un botón con el tema si no hay imagen',
-        '{enlace}' => 'Tema enlazado, o sin enlace si no hay dirección',
-        '{datos}' => 'Título y tipo en una línea',
         '{fechas}' => 'Apertura y cierre en una frase',
-        '{etiqueta}' => 'Etiqueta de estado',
     ];
 
     private const array MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    private const array ORDER_LABELS = ['nombre' => 'Por nombre', 'recientes' => 'Los más nuevos', 'antiguas' => 'Los más antiguos'];
+    private const array ORDER_LABELS = ['nombre' => 'Por nombre', 'recientes' => 'Los más nuevos', 'antiguos' => 'Los más antiguos'];
 
     public static function date(?string $date): string
     {
@@ -55,202 +61,220 @@ final class View
         return "$day " . self::MONTHS[$month - 1] . " $year";
     }
 
-    public static function button(array $listing): string
+    // -------------------------------------------------------------- Selección
+
+    public static function select(?string $status = null, ?int $category = null, string $order = 'nombre', ?int $limit = null, bool $filterable = true): array
     {
-        return '<span class="acio-button acio-c' . $listing['id'] % 5 . '"><span>' . e($listing['subject']) . '</span></span>';
+        if (!isset(self::ORDER_LABELS[$order])) {
+            throw new \InvalidArgumentException("Orden no válido: $order");
+        }
+        $filters = ['status' => self::fixedStatus($status), 'category' => $category, 'search' => ''];
+        if ($filterable) {
+            $filters = self::filters($status, $category);
+            $chosen = input($_GET, 'a_orden');
+            $order = isset(self::ORDER_LABELS[$chosen]) ? $chosen : $order;
+        }
+        $statuses = $filters['status'] === null ? Status::visible() : [$filters['status']];
+        $listings = repo()->listings($statuses, $filters['category'], $filters['search'], $order);
+        return $limit === null ? $listings : array_slice($listings, 0, max(0, $limit));
     }
 
-    public static function card(array $listing, string $template): string
+    /** Un proyecto, si existe y no está pendiente. */
+    public static function one(int $id): array
+    {
+        $listing = repo()->listing($id);
+        return $listing !== null && in_array($listing['status'], Status::visible(), true) ? [$listing] : [];
+    }
+
+    private static function fixedStatus(?string $slug): ?Status
+    {
+        if ($slug === null) {
+            return null;
+        }
+        $status = Status::fromSlug($slug);
+        if (!in_array($status, Status::visible(), true)) {
+            throw new \InvalidArgumentException("Estado no válido: $slug");
+        }
+        return $status;
+    }
+
+    /** Filtros de la dirección, sin salirse del estado y la categoría fijados en el shortcode. */
+    private static function filters(?string $status, ?int $category): array
+    {
+        $chosen = self::fixedStatus($status) ?? Status::fromSlug(input($_GET, 'a_estado'));
+        $id = ctype_digit(input($_GET, 'a_cat')) ? (int) input($_GET, 'a_cat') : null;
+        $allowed = $category === null ? array_keys(repo()->categories()) : repo()->subtree($category);
+        return [
+            'status' => in_array($chosen, Status::visible(), true) ? $chosen : null,
+            'category' => in_array($id, $allowed, true) ? $id : $category,
+            'search' => mb_substr(input($_GET, 'a_q'), 0, 100),
+        ];
+    }
+
+    // -------------------------------------------------------------- Proyectos
+
+    /** Datos de un proyecto listos para usar fuera de Acio. */
+    public static function data(array $listing): array
     {
         $categories = repo()->categories();
-        $paths = array_map(fn(int $id) => $categories[$id]['path'] ?? '', $listing['categories']);
+        $paths = array_filter(array_map(fn(int $id) => $categories[$id]['path'] ?? '', $listing['categories']));
         sort($paths);
-        $paths = implode(', ', array_filter($paths));
-
-        $url = is_web_url($listing['url']) ? $listing['url'] : '';
-        $image = $listing['image'] ? base_url() . '/uploads/' . $listing['image'] : '';
-        $picture = $image !== ''
-            ? '<img src="' . e($image) . '" width="' . e($listing['image_width']) . '" height="' . e($listing['image_height']) . '" loading="lazy" alt="">'
-            : self::button($listing);
-        $picture = $url !== ''
-            ? '<a class="acio-pic" href="' . e($url) . '" tabindex="-1" aria-hidden="true">' . $picture . '</a>'
-            : '<div class="acio-pic" aria-hidden="true">' . $picture . '</div>';
-
-        $meta = array_filter([$listing['title'], $listing['type']]);
-        $opened = self::date($listing['opened']);
-        $closed = self::date($listing['closed']);
-        $dates = match (true) {
-            $opened !== '' && $closed !== '' => "$opened – $closed",
-            $opened !== '' => ($listing['status'] === Status::Upcoming ? 'Abre el ' : 'Desde el ') . $opened,
-            $closed !== '' => "Hasta el $closed",
-            default => '',
-        };
-        // La descripción admite HTML; si es texto plano se respetan los saltos.
+        // La descripción admite HTML; si es texto plano se respetan los saltos de línea.
         $description = $listing['description'];
         if ($description === strip_tags($description)) {
             $description = nl2br(e(html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8')), false);
         }
-
-        // strtr prueba antes los marcadores largos y no vuelve a mirar lo ya sustituido.
-        return strtr($template, [
-            '{id}' => (string) $listing['id'],
-            '{tema}' => e($listing['subject']),
-            '{titulo}' => e($listing['title']),
-            '{url}' => e($url),
-            '{descripcion}' => $description,
-            '{ruta-imagen}' => e($image),
-            '{ancho}' => e($listing['image_width']),
-            '{alto}' => e($listing['image_height']),
-            '{categorias}' => e($paths),
-            '{tipo}' => e($listing['type']),
-            '{apertura}' => e($opened),
-            '{cierre}' => e($closed),
-            '{estado}' => e($listing['status']->label()),
-            '{imagen}' => $picture,
-            '{enlace}' => $url !== '' ? '<a href="' . e($url) . '">' . e($listing['subject']) . '</a>' : e($listing['subject']),
-            '{datos}' => e(implode(' · ', $meta)),
-            '{fechas}' => e($dates),
-            '{etiqueta}' => '<span class="acio-badge acio-' . $listing['status']->slug() . '">' . e($listing['status']->label()) . '</span>',
-        ]);
-    }
-
-    /** @param array[] $listings */
-    public static function cards(array $listings): string
-    {
-        if ($listings === []) {
-            return '<p class="acio-empty">No hay nada que mostrar con estos filtros.</p>';
-        }
-        $repo = repo();
-        $template = $repo->setting('template', self::DEFAULT_TEMPLATE);
-        return $repo->setting('template_header', self::DEFAULT_HEADER)
-            . implode("\n", array_map(fn(array $listing) => self::card($listing, $template), $listings))
-            . $repo->setting('template_footer', self::DEFAULT_FOOTER);
-    }
-
-    /** Enlace a esta misma página cambiando algunos parámetros y respetando el resto. */
-    private static function link(array $changes): string
-    {
-        $query = array_filter([...self::strings($_GET), ...$changes], fn($value) => $value !== null && $value !== '');
-        return '?' . http_build_query($query);
-    }
-
-    private static function strings(array $source): array
-    {
-        return array_filter($source, is_string(...));
-    }
-
-    /**
-     * Lee los filtros de la dirección y devuelve lo que hay que pintar.
-     * Opciones: 'estado' (slug fijo) y 'categoria' (id fijo).
-     */
-    public static function state(array $options = []): array
-    {
-        $repo = repo();
-        $fixedStatus = Status::fromSlug((string) ($options['estado'] ?? ''));
-        $status = $fixedStatus ?? Status::fromSlug(input($_GET, 'a_estado'));
-        if (!in_array($status, Status::visible(), true)) {
-            $status = null;
-        }
-        $base = isset($options['categoria']) ? (int) $options['categoria'] : null;
-        $category = ctype_digit(input($_GET, 'a_cat')) ? (int) input($_GET, 'a_cat') : null;
-        $allowed = $base === null ? array_keys($repo->categories()) : $repo->subtree($base);
-        if (!in_array($category, $allowed, true)) {
-            $category = $base;
-        }
-        $order = input($_GET, 'a_orden', 'nombre');
-        $order = isset(self::ORDER_LABELS[$order]) ? $order : 'nombre';
-        $search = mb_substr(input($_GET, 'a_q'), 0, 100);
-        $statuses = $status === null ? Status::visible() : [$status];
         return [
-            'statuses' => $statuses,
-            'status' => $status,
-            'fixed_status' => $fixedStatus !== null,
-            'category' => $category,
-            'base' => $base,
-            'order' => $order,
-            'search' => $search,
-            'listings' => $repo->listings($statuses, $category, $search, $order),
+            'id' => $listing['id'],
+            'tema' => $listing['subject'],
+            'titulo' => $listing['title'],
+            'tipo' => $listing['type'],
+            'url' => is_web_url($listing['url']) ? $listing['url'] : '',
+            'descripcion' => $description,
+            'imagen' => $listing['image'] ? base_url() . '/uploads/' . $listing['image'] : '',
+            'ancho' => $listing['image_width'],
+            'alto' => $listing['image_height'],
+            'categorias' => $paths,
+            'estado' => $listing['status']->slug(),
+            'apertura' => $listing['opened'],
+            'cierre' => $listing['closed'],
         ];
     }
 
-    public static function filters(array $state): string
+    /** @param array[] $listings */
+    public static function items(array $listings, ?string $template = null, bool $wrap = true): string
     {
-        $repo = repo();
-        $categories = $repo->categories();
-        $counts = $repo->categoryCounts($state['statuses']);
-        $html = '<div class="acio-filters">';
-
-        if (!$state['fixed_status']) {
-            $html .= '<nav class="acio-chips" aria-label="Estado">' . self::chip('Todos', ['a_estado' => null], $state['status'] === null);
-            $totals = $repo->statusCounts();
-            foreach (Status::visible() as $status) {
-                if ($totals[$status->value] > 0) {
-                    $html .= self::chip($status->plural(), ['a_estado' => $status->slug()], $state['status'] === $status, $state['base'] === null ? $totals[$status->value] : null);
-                }
-            }
-            $html .= '</nav>';
+        if ($listings === []) {
+            return $wrap ? '<p class="acio-vacio">No hay proyectos que mostrar.</p>' : '';
         }
+        $repo = repo();
+        $html = implode("\n", array_map(
+            fn(array $listing) => self::item($listing, $template ?? $repo->setting('template', self::DEFAULT_TEMPLATE)),
+            $listings,
+        ));
+        // Una plantilla escrita en el shortcode trae su propio envoltorio.
+        return $wrap && $template === null
+            ? $repo->setting('template_header', self::DEFAULT_HEADER) . "\n$html\n" . $repo->setting('template_footer', self::DEFAULT_FOOTER)
+            : $html;
+    }
 
-        // Una fila por nivel: la raíz y, según se entra, las hijas de cada categoría elegida.
+    private static function item(array $listing, string $template): string
+    {
+        $data = self::data($listing);
+        $opened = self::date($data['apertura']);
+        $closed = self::date($data['cierre']);
+        $tags = [
+            '{id}' => (string) $data['id'],
+            '{tema}' => e($data['tema']),
+            '{titulo}' => e($data['titulo']),
+            '{tipo}' => e($data['tipo']),
+            '{url}' => e($data['url']),
+            '{enlace}' => $data['url'] !== '' ? '<a href="' . e($data['url']) . '">' . e($data['tema']) . '</a>' : e($data['tema']),
+            '{descripcion}' => $data['descripcion'],
+            '{imagen}' => $data['imagen'] !== ''
+                ? '<img src="' . e($data['imagen']) . '" width="' . e($data['ancho']) . '" height="' . e($data['alto']) . '" loading="lazy" alt="">'
+                : '',
+            '{ruta-imagen}' => e($data['imagen']),
+            '{ancho}' => e($data['ancho']),
+            '{alto}' => e($data['alto']),
+            '{categorias}' => e(implode(', ', $data['categorias'])),
+            '{estado}' => e($listing['status']->label()),
+            '{clase}' => $data['estado'],
+            '{apertura}' => $opened,
+            '{cierre}' => $closed,
+            '{fechas}' => match (true) {
+                $opened !== '' && $closed !== '' => "$opened – $closed",
+                $opened !== '' => ($listing['status'] === Status::Upcoming ? 'Abre el ' : 'Desde el ') . $opened,
+                $closed !== '' => "Hasta el $closed",
+                default => '',
+            },
+        ];
+        // {?url}…{/url} solo se queda si el marcador tiene contenido.
+        $resolve = function (string $html) use (&$resolve, $tags): string {
+            return preg_replace_callback(
+                '/\{\?([a-z-]+)\}(.*?)\{\/\1\}/s',
+                fn(array $m) => ($tags['{' . $m[1] . '}'] ?? '') !== '' ? $resolve($m[2]) : '',
+                $html,
+            );
+        };
+        return strtr($resolve($template), $tags); // strtr no vuelve a mirar lo ya sustituido
+    }
+
+    // ---------------------------------------------------------------- Filtros
+
+    public static function statusNav(?int $category): string
+    {
+        $current = self::filters(null, $category)['status'];
+        $html = self::option('Todos', ['a_estado' => null], $current === null);
+        foreach (Status::visible() as $status) {
+            $total = count(repo()->listings([$status], $category));
+            if ($total > 0) {
+                $html .= self::option($status->plural(), ['a_estado' => $status->slug()], $current === $status, $total);
+            }
+        }
+        return self::nav('acio-estados', 'Estado', $html);
+    }
+
+    public static function categoryNav(?string $fixedStatus, ?int $base): string
+    {
+        $filters = self::filters($fixedStatus, $base);
+        $categories = repo()->categories();
+        $counts = repo()->categoryCounts($filters['status'] === null ? Status::visible() : [$filters['status']]);
+
+        // Una lista por nivel: la raíz y, según se entra, las hijas de cada categoría elegida.
         $trail = [];
-        for ($id = $state['category']; $id !== null && $id !== $state['base']; $id = $categories[$id]['parent_id'] ?? null) {
+        for ($id = $filters['category']; $id !== null && $id !== $base; $id = $categories[$id]['parent_id'] ?? null) {
             array_unshift($trail, $id);
         }
-        $parent = $state['base'];
+        $html = '';
+        $parent = $base;
         foreach ([...$trail, null] as $selected) {
             $children = array_filter($categories, fn(array $c) => $c['parent_id'] === $parent && $counts[$c['id']] > 0);
             if ($children === []) {
                 break;
             }
-            $label = $parent === $state['base'] ? 'Todas las categorías' : 'Todo en ' . $categories[$parent]['name'];
-            $html .= '<nav class="acio-chips" aria-label="Categorías">'
-                . self::chip($label, ['a_cat' => $parent === $state['base'] ? null : (string) $parent], $selected === null);
+            $root = $parent === $base;
+            $options = self::option($root ? 'Todas' : "Todo en {$categories[$parent]['name']}", ['a_cat' => $root ? null : (string) $parent], $selected === null);
             foreach ($children as $child) {
-                $html .= self::chip($child['name'], ['a_cat' => (string) $child['id']], $selected === $child['id'], $counts[$child['id']]);
+                $options .= self::option($child['name'], ['a_cat' => (string) $child['id']], $selected === $child['id'], $counts[$child['id']]);
             }
-            $html .= '</nav>';
+            $html .= self::nav('acio-categorias', $root ? 'Categorías' : "Dentro de {$categories[$parent]['name']}", $options);
             $parent = $selected;
         }
+        return $html;
+    }
 
-        $html .= '<form class="acio-search" method="get" role="search">';
+    public static function searchForm(): string
+    {
+        $html = '<form class="acio-buscador" method="get" role="search">';
         foreach (self::strings($_GET) as $name => $value) {
             if (!in_array($name, ['a_q', 'a_orden'], true)) {
                 $html .= '<input type="hidden" name="' . e($name) . '" value="' . e($value) . '">';
             }
         }
-        $html .= '<input type="search" name="a_q" value="' . e($state['search']) . '" placeholder="Buscar" aria-label="Buscar">'
+        $html .= '<input type="search" name="a_q" value="' . e(input($_GET, 'a_q')) . '" placeholder="Buscar" aria-label="Buscar">'
             . '<select name="a_orden" aria-label="Orden">';
         foreach (self::ORDER_LABELS as $value => $label) {
-            $html .= '<option value="' . $value . '"' . ($value === $state['order'] ? ' selected' : '') . '>' . $label . '</option>';
+            $html .= '<option value="' . $value . '"' . ($value === input($_GET, 'a_orden') ? ' selected' : '') . '>' . $label . '</option>';
         }
-        return $html . '</select><button>Buscar</button></form></div>';
+        return $html . '</select><button>Buscar</button></form>';
     }
 
-    private static function chip(string $label, array $changes, bool $active, ?int $count = null): string
+    private static function nav(string $class, string $label, string $options): string
     {
-        return '<a href="' . e(self::link($changes)) . '"' . ($active ? ' aria-current="true"' : '') . '>' . e($label)
-            . ($count === null ? '' : " <small>$count</small>") . '</a>';
+        return '<nav class="' . $class . '" aria-label="' . e($label) . '"><ul>' . $options . '</ul></nav>';
     }
 
-    /** Pared de botones de la cabecera, que sirve de índice. */
-    public static function wall(array $listings): string
+    /** Enlace a esta misma página que cambia un filtro y respeta los demás parámetros. */
+    private static function option(string $label, array $changes, bool $active, ?int $count = null): string
     {
-        $html = '';
-        foreach (array_slice($listings, 0, 24) as $listing) {
-            $html .= '<a href="#acio-' . $listing['id'] . '">' . self::button($listing) . '</a>';
-        }
-        return $html;
+        $query = array_filter([...self::strings($_GET), ...$changes], fn($value) => $value !== null && $value !== '');
+        return '<li><a href="?' . e(http_build_query($query)) . '"' . ($active ? ' aria-current="true"' : '') . '>' . e($label)
+            . ($count === null ? '' : " <small>$count</small>") . '</a></li>';
     }
 
-    public static function stats(): array
+    private static function strings(array $source): array
     {
-        $counts = repo()->statusCounts();
-        $newest = repo()->listings([Status::Current], order: 'recientes')[0] ?? null;
-        return [
-            'current' => $counts[Status::Current->value],
-            'upcoming' => $counts[Status::Upcoming->value],
-            'closed' => $counts[Status::Closed->value],
-            'newest' => $newest,
-        ];
+        return array_filter($source, is_string(...));
     }
 }

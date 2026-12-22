@@ -31,9 +31,15 @@ enum Status: int
         };
     }
 
+    /** Nombre corto para las direcciones, las clases CSS y los shortcodes. */
     public function slug(): string
     {
-        return strtolower($this->name);
+        return match ($this) {
+            self::Pending => 'pendiente',
+            self::Upcoming => 'proximo',
+            self::Current => 'activo',
+            self::Closed => 'cerrado',
+        };
     }
 
     public static function fromSlug(string $slug): ?self

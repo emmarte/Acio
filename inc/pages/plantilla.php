@@ -21,6 +21,7 @@ if ($post) {
 page_top('Plantilla', 'plantilla');
 ?>
 <h1>Plantilla</h1>
+<p class="lead">El HTML que devuelve <code>acio_lista()</code>. Los estilos los pone tu web.</p>
 <div class="split">
 <form method="post" class="sheet">
   <?= csrf_field() ?>
@@ -31,6 +32,7 @@ page_top('Plantilla', 'plantilla');
 </form>
 <section class="tags">
   <h2>Marcadores</h2>
+  <p>Para que un trozo salga solo si hay contenido: <code>{?url}…{/url}</code>, con cualquier marcador.</p>
   <dl><?php foreach (View::TAGS as $tag => $meaning): ?><dt><code><?= $tag ?></code></dt><dd><?= e($meaning) ?></dd><?php endforeach ?></dl>
 </section>
 </div>

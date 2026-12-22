@@ -25,7 +25,7 @@ page_top('Fichas', 'fichas');
 <?php if (array_sum($counts) === 0): ?>
 <p class="blank">Todavía no hay ninguna. <a href="?p=ficha">Añade la primera</a>.</p>
 <?php else: ?>
-<form class="acio-search" method="get">
+<form class="search" method="get">
   <input type="search" name="q" value="<?= e($search) ?>" placeholder="Buscar por tema, título, dirección o descripción" aria-label="Buscar">
   <select name="estado" aria-label="Estado">
     <option value="">Todos los estados (<?= array_sum($counts) ?>)</option>
@@ -44,11 +44,11 @@ page_top('Fichas', 'fichas');
   <tbody>
   <?php foreach ($listings as $listing): ?>
   <tr>
-    <td class="thumb"><?php if ($listing['image']): ?><img src="../uploads/<?= e($listing['image']) ?>" alt="" loading="lazy"><?php else: ?><?= View::button($listing) ?><?php endif ?></td>
+    <td class="thumb"><?php if ($listing['image']): ?><img src="../uploads/<?= e($listing['image']) ?>" alt="" loading="lazy"><?php else: ?><small>Sin imagen</small><?php endif ?></td>
     <td><a href="?p=ficha&amp;id=<?= $listing['id'] ?>"><strong><?= e($listing['subject']) ?></strong></a><br><small><?= e($listing['title']) ?></small></td>
     <td><?= e(implode(', ', array_map(fn($id) => $categories[$id]['path'] ?? '', $listing['categories']))) ?></td>
     <td class="nowrap"><?= e(View::date($listing['opened'])) ?></td>
-    <td><span class="acio-badge acio-<?= $listing['status']->slug() ?>"><?= $listing['status']->label() ?></span></td>
+    <td><span class="badge <?= $listing['status']->slug() ?>"><?= $listing['status']->label() ?></span></td>
     <td class="nowrap"><?php if (is_web_url($listing['url'])): ?><a href="<?= e($listing['url']) ?>">Visitar</a><?php endif ?></td>
   </tr>
   <?php endforeach ?>

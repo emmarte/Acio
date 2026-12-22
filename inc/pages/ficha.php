@@ -107,7 +107,7 @@ page_top($id === null ? 'Añadir ficha' : $saved['subject'], 'fichas');
     <p><img class="current" src="../uploads/<?= e($saved['image']) ?>" alt="Imagen actual"></p>
     <p><label class="inline"><input type="checkbox" name="remove_image" value="1"> Quitar la imagen actual</label></p>
     <?php endif ?>
-    <label>Subir una imagen <small>GIF, PNG, JPG, WebP o AVIF, hasta 4 MB. Sin imagen se dibuja un botón con el tema.</small>
+    <label>Subir una imagen <small>GIF, PNG, JPG, WebP o AVIF, hasta 4 MB.</small>
       <input type="file" name="image" accept="image/gif,image/png,image/jpeg,image/webp,image/avif"></label>
   </fieldset>
   <p><button>Guardar</button> <a href="./">Cancelar</a></p>

@@ -14,7 +14,7 @@ final class Repository
     private const array ORDERS = [
         'nombre' => 'l.subject, l.id',
         'recientes' => 'l.opened IS NULL, l.opened DESC, l.id DESC',
-        'antiguas' => 'l.opened IS NULL, l.opened, l.id',
+        'antiguos' => 'l.opened IS NULL, l.opened, l.id',
     ];
 
     public function __construct(public readonly Mysql $pdo, private readonly string $prefix)

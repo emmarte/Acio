@@ -40,7 +40,6 @@ if ($problem === '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($errors === []) {
         $repo->install();
         $repo->saveSettings([
-            'site_title' => input($_POST, 'site_title') ?: 'Proyectos',
             'admin_hash' => password_hash($password, PASSWORD_DEFAULT),
         ]);
         session_regenerate_id(true);
@@ -59,7 +58,6 @@ page_top('Instalación', css: 'assets/');
 <?php foreach ($errors as $message): ?><p class="notice error"><?= e($message) ?></p><?php endforeach ?>
 <form method="post" class="sheet narrow">
   <?= csrf_field() ?>
-  <label>Título de la página <input name="site_title" value="<?= e(input($_POST, 'site_title', 'Proyectos')) ?>" required></label>
   <label>Contraseña de la base de datos <small>La misma que has puesto en config.php.</small>
     <input type="password" name="db_password" autocomplete="off"></label>
   <label>Contraseña nueva para el panel <small>Mínimo 10 caracteres.</small>

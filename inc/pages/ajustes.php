@@ -21,16 +21,11 @@ if ($post && isset($_POST['new_password'])) {
     redirect('?p=ajustes');
 }
 if ($post) {
-    $home = input($_POST, 'home_url');
-    if ($home !== '' && !is_web_url($home)) {
-        flash('La dirección de tu web tiene que empezar por http:// o https://. No se ha guardado nada.', 'error');
+    $url = input($_POST, 'public_url');
+    if ($url !== '' && !is_web_url($url)) {
+        flash('La dirección tiene que empezar por http:// o https://. No se ha guardado nada.', 'error');
     } else {
-        $repo->saveSettings([
-            'site_title' => input($_POST, 'site_title') ?: 'Proyectos',
-            'site_intro' => input($_POST, 'site_intro'),
-            'owner_name' => input($_POST, 'owner_name'),
-            'home_url' => $home,
-        ]);
+        $repo->saveSettings(['public_url' => $url]);
         flash('Ajustes guardados.');
     }
     redirect('?p=ajustes');
@@ -40,10 +35,7 @@ page_top('Ajustes', 'ajustes');
 <h1>Ajustes</h1>
 <form method="post" class="sheet narrow">
   <?= csrf_field() ?>
-  <label>Título de la página <input name="site_title" value="<?= e($repo->setting('site_title')) ?>" required></label>
-  <label>Presentación <textarea name="site_intro" rows="3"><?= e($repo->setting('site_intro')) ?></textarea></label>
-  <label>Tu nombre <small>Sale al pie. Opcional.</small><input name="owner_name" value="<?= e($repo->setting('owner_name')) ?>"></label>
-  <label>Tu web <input type="url" name="home_url" placeholder="https://" value="<?= e($repo->setting('home_url')) ?>"></label>
+  <label>Página donde muestras los proyectos <small>Para el enlace «Ver la web» del panel. Opcional.</small><input type="url" name="public_url" placeholder="https://" value="<?= e($repo->setting('public_url')) ?>"></label>
   <p><button>Guardar</button></p>
 </form>
 <h2>Contraseña del panel</h2>

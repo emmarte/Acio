@@ -68,10 +68,9 @@ function page_top(string $title, string $active = '', string $css = '../assets/'
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e($title) ?> · Panel</title>
-<link rel="stylesheet" href="<?= $css ?>acio.css?v=<?= VERSION ?>">
 <link rel="stylesheet" href="<?= $css ?>admin.css?v=<?= VERSION ?>">
 </head>
-<body class="acio admin">
+<body class="admin">
 <?php if ($active !== ''): ?>
 <header class="bar">
   <nav aria-label="Panel">
@@ -79,7 +78,7 @@ function page_top(string $title, string $active = '', string $css = '../assets/'
     <a href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
   </nav>
-  <a href="../index.php">Ver la web</a>
+  <?php if (is_web_url(repo()->setting('public_url'))): ?><a href="<?= e(repo()->setting('public_url')) ?>">Ver la web</a><?php endif ?>
   <form method="post" action="?p=salir"><?= csrf_field() ?><button class="plain">Salir</button></form>
 </header>
 <?php endif ?>

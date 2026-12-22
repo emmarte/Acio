@@ -9,7 +9,7 @@ return [
         'password' => 'contraseña',
         'prefix'   => 'acio_',   // letras, números y guion bajo
     ],
-    // Ruta web de esta carpeta, sin barra final (p. ej. '/proyectos').
+    // Ruta web de esta carpeta, sin barra final (p. ej. '/acio').
     // Con null se calcula sola; indícala si el servidor usa alias o enlaces simbólicos.
     'base_url' => null,
 ];

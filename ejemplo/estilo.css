@@ -1,7 +1,7 @@
-/* Listado público. Todo cuelga de .acio para no pisar la web que lo incluya. */
-@font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Figtree"; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+/* Estilos de la página de ejemplo. Acio no los necesita. */
+@font-face { font-family: "Pixelify Sans"; src: url(../assets/fonts/pixelify-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Pixelify Sans"; src: url(../assets/fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(../assets/fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
 
 .acio {
   color-scheme: light dark;
@@ -22,8 +22,8 @@
 .acio :focus-visible { outline: 3px solid var(--a-link); outline-offset: 2px; }
 
 /* Página completa */
-.acio-page { margin: 0; background: var(--a-ground); }
-.acio-page main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
+body { margin: 0; background: var(--a-ground); }
+main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio-hero {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px 48px; align-items: center;
   padding: clamp(28px, 5vw, 64px) max(16px, calc((100vw - 1240px) / 2)); background: var(--a-hero);
@@ -60,19 +60,19 @@
 .acio-c4 { --b: #a6f000; --d: #c8ff4a; }
 
 /* Filtros */
-.acio-filters { display: grid; gap: 12px; margin-bottom: 28px; }
-.acio-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.acio-chips a {
+.filtros { display: grid; gap: 12px; margin-bottom: 28px; }
+.acio nav ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.acio nav ul a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px;
   border: 2px solid var(--a-line); color: var(--a-ink); font-weight: 600; text-decoration: none;
 }
-.acio-chips a:hover { background: var(--a-hero); }
-.acio-chips a[aria-current] { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); }
-.acio-chips small { font-size: 14px; font-weight: 500; opacity: .8; }
-.acio-search { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.acio-search > * { min-height: 44px; margin: 0; padding: 6px 12px; border: 2px solid var(--a-line); border-radius: 0; background: var(--a-card); color: inherit; font: inherit; }
-.acio-search input[type=search] { flex: 1 1 200px; min-width: 0; max-width: 420px; }
-.acio-search button { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); font-weight: 600; cursor: pointer; }
+.acio nav ul a:hover { background: var(--a-hero); }
+.acio nav ul a[aria-current] { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); }
+.acio nav ul small { font-size: 14px; font-weight: 500; opacity: .8; }
+.acio-buscador { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.acio-buscador > * { min-height: 44px; margin: 0; padding: 6px 12px; border: 2px solid var(--a-line); border-radius: 0; background: var(--a-card); color: inherit; font: inherit; }
+.acio-buscador input[type=search] { flex: 1 1 200px; min-width: 0; max-width: 420px; }
+.acio-buscador button { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); font-weight: 600; cursor: pointer; }
 
 /* Fichas */
 .acio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 22px; }
@@ -91,10 +91,10 @@
 .acio-desc { overflow-wrap: anywhere; }
 .acio-foot { margin-top: auto; padding-top: 8px; font-size: 14px; }
 .acio-badge { display: inline-block; margin-right: 6px; padding: 1px 8px; color: #1d0f3f; font-weight: 700; }
-.acio-current { background: #a6f000; }
-.acio-upcoming { background: #21d7ea; }
-.acio-closed, .acio-pending { background: #d9cff2; }
-.acio-empty { padding: 40px 0; font-size: 18px; }
+.acio-activo { background: #a6f000; }
+.acio-proximo { background: #21d7ea; }
+.acio-cerrado { background: #d9cff2; }
+.acio-vacio { padding: 40px 0; font-size: 18px; }
 .acio-footer { color: var(--a-soft); font-size: 14px; }
 
 @media (max-width: 640px) {

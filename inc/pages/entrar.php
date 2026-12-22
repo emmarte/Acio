@@ -29,7 +29,7 @@ page_top('Entrar');
 <form method="post" class="sheet narrow">
   <?= csrf_field() ?>
   <label>Contraseña <input type="password" name="password" autocomplete="current-password" required autofocus></label>
-  <p><button>Entrar</button> <a href="../index.php">Volver a la web</a></p>
+  <p><button>Entrar</button></p>
 </form>
 <?php
 page_bottom();
