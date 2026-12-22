@@ -9,7 +9,7 @@ if ($post && isset($_POST['password'])) {
     $hash = $repo->setting('admin_hash');
     if ($repo->failedLogins($ip) >= 8) {
         http_response_code(429);
-        $error = 'Demasiados intentos. Espera un cuarto de hora.';
+        $error = 'Too many attempts. Wait fifteen minutes.';
     } elseif (is_string($_POST['password']) && password_verify($_POST['password'], $hash)) {
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $repo->saveSettings(['admin_hash' => password_hash($_POST['password'], PASSWORD_DEFAULT)]);
@@ -19,23 +19,23 @@ if ($post && isset($_POST['password'])) {
         redirect('./');
     } else {
         $repo->logFailedLogin($ip);
-        $error = 'Esa contraseña no es.';
+        $error = 'That is not the password.';
     }
 }
-page_top('Entrar');
+page_top('Log in');
 if ($error !== '') {
     notice($error);
 }
 ?>
 <div class="split">
 <div>
-<?php heading('Panel') ?>
+<?php heading('Log in') ?>
 <form method="post">
   <?= csrf_field() ?>
   <div class="cells">
-  <label class="cell field"><span class="mono">Contraseña</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+  <label class="cell field"><span class="mono">Password</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
   </div>
-  <div class="actions"><?= button('Entrar') ?></div>
+  <div class="actions"><?= button('Log in') ?></div>
 </form>
 </div>
 <?php plate() ?>

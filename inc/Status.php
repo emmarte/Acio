@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Acio;
 
-/** Estado de un proyecto; el número es el que se guarda en la base de datos. */
+/** Status of a project; the number is what the database stores. */
 enum Status: int
 {
     case Pending = 0;
@@ -14,31 +14,21 @@ enum Status: int
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Pendiente',
-            self::Upcoming => 'Próximo',
-            self::Current => 'Activo',
-            self::Closed => 'Cerrado',
+            self::Pending => 'Pending',
+            self::Upcoming => 'Upcoming',
+            self::Current => 'Active',
+            self::Closed => 'Closed',
         };
     }
 
-    public function plural(): string
-    {
-        return match ($this) {
-            self::Pending => 'Pendientes',
-            self::Upcoming => 'Próximos',
-            self::Current => 'Activos',
-            self::Closed => 'Cerrados',
-        };
-    }
-
-    /** Nombre corto para las direcciones, las clases CSS y los shortcodes. */
+    /** Short name for URLs, CSS classes and shortcodes. */
     public function slug(): string
     {
         return match ($this) {
-            self::Pending => 'pendiente',
-            self::Upcoming => 'proximo',
-            self::Current => 'activo',
-            self::Closed => 'cerrado',
+            self::Pending => 'pending',
+            self::Upcoming => 'upcoming',
+            self::Current => 'active',
+            self::Closed => 'closed',
         };
     }
 
@@ -47,7 +37,7 @@ enum Status: int
         return array_find(self::cases(), fn(self $s) => $s->slug() === $slug);
     }
 
-    /** Los pendientes solo se ven en el panel. */
+    /** Pending projects are only visible in the admin panel. */
     public static function visible(): array
     {
         return [self::Current, self::Upcoming, self::Closed];

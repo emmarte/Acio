@@ -5,16 +5,16 @@ namespace Acio;
 
 use Pdo\Mysql;
 
-/** Todo el acceso a la base de datos. */
+/** All the database access. */
 final class Repository
 {
     private ?array $categories = null;
     private ?array $settings = null;
 
     private const array ORDERS = [
-        'nombre' => 'l.subject, l.id',
-        'recientes' => 'l.opened IS NULL, l.opened DESC, l.id DESC',
-        'antiguos' => 'l.opened IS NULL, l.opened, l.id',
+        'name' => 'l.subject, l.id',
+        'newest' => 'l.opened IS NULL, l.opened DESC, l.id DESC',
+        'oldest' => 'l.opened IS NULL, l.opened, l.id',
     ];
 
     public function __construct(public readonly Mysql $pdo, private readonly string $prefix)
@@ -46,7 +46,7 @@ final class Repository
         }
     }
 
-    // ------------------------------------------------------------ Instalación
+    // ------------------------------------------------------------ Installation
 
     public function install(): void
     {
@@ -104,14 +104,14 @@ final class Repository
         try {
             return $this->setting('admin_hash') !== '';
         } catch (\PDOException $error) {
-            if ($error->getCode() === '42S02') { // la tabla aún no existe
+            if ($error->getCode() === '42S02') { // the table does not exist yet
                 return false;
             }
             throw $error;
         }
     }
 
-    // ---------------------------------------------------------------- Ajustes
+    // ---------------------------------------------------------------- Settings
 
     public function setting(string $name, string $default = ''): string
     {
@@ -130,9 +130,9 @@ final class Repository
         $this->settings = null;
     }
 
-    // ------------------------------------------------------------- Categorías
+    // ------------------------------------------------------------- Categories
 
-    /** Todas las categorías en orden de árbol: id => [id, parent_id, name, depth, path]. */
+    /** All the categories in tree order: id => [id, parent_id, name, depth, path]. */
     public function categories(): array
     {
         if ($this->categories !== null) {
@@ -154,12 +154,12 @@ final class Repository
         return $this->categories = $tree;
     }
 
-    /** La categoría y todas las que cuelgan de ella. */
+    /** The category and everything below it. */
     public function subtree(int $id): array
     {
         $ids = [$id];
         foreach ($this->categories() as $category) {
-            if (in_array($category['parent_id'], $ids, true)) { // el árbol va de padres a hijas
+            if (in_array($category['parent_id'], $ids, true)) { // parents always come before their children
                 $ids[] = $category['id'];
             }
         }
@@ -169,7 +169,7 @@ final class Repository
     public function saveCategory(?int $id, string $name, ?int $parent): int
     {
         if ($id !== null && $parent !== null && in_array($parent, $this->subtree($id), true)) {
-            throw new \DomainException('Una categoría no puede colgar de sí misma ni de una de sus hijas.');
+            throw new \DomainException('A category cannot be inside itself or one of its subcategories.');
         }
         if ($id === null) {
             $this->query('INSERT INTO {categories} (name, parent_id) VALUES (?, ?)', [$name, $parent]);
@@ -181,7 +181,7 @@ final class Repository
         return $id;
     }
 
-    /** Borra la categoría; sus hijas suben un nivel y las fichas se conservan. */
+    /** Deletes the category; its subcategories move up one level and the projects are kept. */
     public function deleteCategory(int $id): void
     {
         $parent = $this->categories()[$id]['parent_id'] ?? null;
@@ -192,7 +192,7 @@ final class Repository
         $this->categories = null;
     }
 
-    /** Fichas por categoría contando las subcategorías, sin repetir ninguna. */
+    /** Projects per category, subcategories included, counting each one once. */
     public function categoryCounts(array $statuses): array
     {
         $in = implode(',', array_map(fn(Status $s) => $s->value, $statuses)) ?: '-1';
@@ -213,10 +213,10 @@ final class Repository
         return $counts;
     }
 
-    // ----------------------------------------------------------------- Fichas
+    // ----------------------------------------------------------------- Projects
 
     /** @param Status[] $statuses */
-    public function listings(array $statuses, ?int $category = null, string $search = '', string $order = 'nombre'): array
+    public function listings(array $statuses, ?int $category = null, string $search = '', string $order = 'name'): array
     {
         if ($statuses === []) {
             return [];
@@ -234,7 +234,7 @@ final class Repository
         }
         $rows = $this->query(
             'SELECT l.* FROM {listings} l WHERE ' . implode(' AND ', $where)
-            . ' ORDER BY ' . (self::ORDERS[$order] ?? self::ORDERS['nombre']),
+            . ' ORDER BY ' . (self::ORDERS[$order] ?? self::ORDERS['name']),
             $params,
         )->fetchAll();
         return $this->withCategories($rows);
@@ -294,7 +294,7 @@ final class Repository
         $this->query('DELETE FROM {listings} WHERE id = ?', [$id]);
     }
 
-    /** Número de fichas por estado: valor del estado => total. */
+    /** Number of projects per status: status value => total. */
     public function statusCounts(): array
     {
         $counts = array_fill_keys(array_map(fn(Status $s) => $s->value, Status::cases()), 0);
@@ -305,7 +305,7 @@ final class Repository
         return $counts;
     }
 
-    // ----------------------------------------------------------------- Acceso
+    // ----------------------------------------------------------------- Login
 
     public function failedLogins(string $ip): int
     {

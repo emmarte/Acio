@@ -1,5 +1,5 @@
 <?php
-/** Sesión, protección de formularios y armazón del panel. */
+/** Session, form protection and page layout for the admin panel. */
 declare(strict_types=1);
 
 namespace Acio;
@@ -31,11 +31,11 @@ function check_csrf(): void
 {
     if (!hash_equals($_SESSION['csrf'] ?? '', input($_POST, 'csrf')) || ($_SESSION['csrf'] ?? '') === '') {
         http_response_code(400);
-        exit('El formulario ha caducado o el archivo era demasiado grande. Vuelve atrás, recarga la página e inténtalo de nuevo.');
+        exit('The form has expired or the file was too large. Go back, reload the page and try again.');
     }
 }
 
-/** La sesión deja de valer en cuanto cambia la contraseña. */
+/** The session stops being valid as soon as the password changes. */
 function logged_in(): bool
 {
     return hash_equals(session_key(repo()->setting('admin_hash')), $_SESSION['key'] ?? '');
@@ -59,32 +59,38 @@ function redirect(string $to): never
 
 const LOGO = '<svg viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="13" r="5"/><circle cx="17" cy="13" r="5"/><circle cx="28" cy="13" r="5"/><circle cx="11.5" cy="22.5" r="5"/><circle cx="22.5" cy="22.5" r="5" fill="#e64926" stroke="#e64926"/><circle cx="17" cy="31" r="4.2"/><path d="M17 8C17 5 16 3 14 1"/></svg>';
 
-function page_top(string $title, string $active = '', string $css = '../assets/'): void
+/** URL of a file inside Acio's folder, wherever the admin panel lives. */
+function asset(string $path): string
 {
-    $links = ['fichas' => 'Proyectos', 'categorias' => 'Categorías', 'plantilla' => 'Plantilla', 'ajustes' => 'Ajustes'];
+    return (web_root() ?? '..') . '/' . $path;
+}
+
+function page_top(string $title, string $active = ''): void
+{
+    $links = ['projects' => 'Projects', 'categories' => 'Categories', 'template' => 'Template', 'settings' => 'Settings'];
     $public = $active === '' ? '' : repo()->setting('public_url');
     ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e($title) ?> · Acio</title>
-<link rel="stylesheet" href="<?= $css ?>admin.css?v=<?= VERSION ?>">
+<link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>?v=<?= VERSION ?>">
 </head>
 <body>
 <div class="frame">
 <header class="bar">
   <a class="logo" href="./"><?= LOGO ?>ACIO</a>
   <?php if ($active !== ''): ?>
-  <nav aria-label="Panel">
+  <nav aria-label="Admin">
     <?php foreach ($links as $page => $label): ?>
     <a class="tab mono px" href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
-    <?php if (is_web_url($public)): ?><a class="tab mono px" href="<?= e($public) ?>">Ver la web</a><?php endif ?>
-    <form method="post" action="?p=salir"><?= csrf_field() ?><button class="tab mono px">Salir</button></form>
-    <a class="tab mono px go" href="?p=ficha"<?= $active === 'ficha' ? ' aria-current="page"' : '' ?>>Añadir proyecto</a>
+    <?php if (is_web_url($public)): ?><a class="tab mono px" href="<?= e($public) ?>">View site</a><?php endif ?>
+    <form method="post" action="?p=logout"><?= csrf_field() ?><button class="tab mono px">Log out</button></form>
+    <a class="tab mono px go" href="?p=project"<?= $active === 'project' ? ' aria-current="page"' : '' ?>>Add project</a>
   </nav>
   <?php endif ?>
 </header>
@@ -101,19 +107,25 @@ function notice(string $message, string $kind = 'error'): void
     echo '<p class="notice ' . e($kind) . '" role="' . ($kind === 'error' ? 'alert' : 'status') . '">' . e($message) . "</p>\n";
 }
 
-/** Título de la página, en su celda. */
+/** Page title, in its own cell. */
 function heading(string $title, string $lead = ''): void
 {
     echo '<div class="cells top"><div class="cell pad"><h1>' . e($title) . '</h1>' . ($lead === '' ? '' : "<p>$lead</p>") . "</div></div>\n";
 }
 
-/** Lámina con el racimo. */
+/** Plate with the bunch of grapes. */
 function plate(): void
 {
-    echo '<div class="plate">' . file_get_contents(__DIR__ . '/racimo.svg') . "</div>\n";
+    echo '<div class="plate">' . file_get_contents(__DIR__ . '/grapes.svg') . "</div>\n";
 }
 
-/** Botón principal, con su flecha. */
+/** Date as shown in the panel, which is always in English. */
+function short_date(?string $date): string
+{
+    return $date === null ? '' : new \DateTimeImmutable($date)->format('j M Y');
+}
+
+/** Main button, with its arrow. */
 function button(string $label): string
 {
     return '<button class="btn px">' . e($label) . '<i></i></button>';

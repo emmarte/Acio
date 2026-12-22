@@ -1,15 +1,17 @@
 <?php
-// Copia este archivo como config.php y rellena tus datos.
+// Copy this file to config.php and fill in your details.
 return [
     'db' => [
         'host'     => 'localhost',
         'port'     => 3306,
-        'name'     => 'nombre_bd',
-        'user'     => 'usuario',
-        'password' => 'contraseña',
-        'prefix'   => 'acio_',   // letras, números y guion bajo
+        'name'     => 'database_name',
+        'user'     => 'username',
+        'password' => 'password',
+        'prefix'   => 'acio_',   // letters, numbers and underscores
     ],
-    // Ruta web de esta carpeta, sin barra final (p. ej. '/acio').
-    // Con null se calcula sola; indícala si el servidor usa alias o enlaces simbólicos.
+    // Language of the text printed by the shortcodes: en, es or gl (see inc/lang/).
+    'language' => 'en',
+    // Web path of this folder, without a trailing slash, for example '/acio'.
+    // null works it out; set it if your server uses aliases or symbolic links.
     'base_url' => null,
 ];

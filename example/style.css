@@ -1,4 +1,4 @@
-/* Estilos de la página de ejemplo. Acio no los necesita. */
+/* Styles for the example page. Acio does not need them. */
 @font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans-latin-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Pixelify Sans"; src: url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
@@ -21,7 +21,7 @@
 .acio a { color: var(--a-link); text-underline-offset: .15em; }
 .acio :focus-visible { outline: 3px solid var(--a-link); outline-offset: 2px; }
 
-/* Página completa */
+/* Page */
 body { margin: 0; background: var(--a-ground); }
 main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio-hero {
@@ -41,7 +41,7 @@ main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio-wall a { color: inherit; text-decoration: none; transition: transform .15s; }
 .acio-wall a:hover { transform: translateY(-4px); }
 
-/* Botón de proporción 88x31 para quien no tiene imagen */
+/* 88x31 button for projects without an image */
 .acio-button {
   display: grid; place-items: center; width: 100%; aspect-ratio: 88 / 31; padding: 4px 8px; overflow: hidden;
   border: 2px solid #1d0f3f; background-color: var(--b); color: var(--t, #1d0f3f);
@@ -59,8 +59,8 @@ main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio-c3 { --b: #ff8a1f; --d: #ffb066; }
 .acio-c4 { --b: #a6f000; --d: #c8ff4a; }
 
-/* Filtros */
-.filtros { display: grid; gap: 12px; margin-bottom: 28px; }
+/* Filters */
+.filters { display: grid; gap: 12px; margin-bottom: 28px; }
 .acio nav ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .acio nav ul a {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 14px;
@@ -69,12 +69,12 @@ main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio nav ul a:hover { background: var(--a-hero); }
 .acio nav ul a[aria-current] { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); }
 .acio nav ul small { font-size: 14px; font-weight: 500; opacity: .8; }
-.acio-buscador { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.acio-buscador > * { min-height: 44px; margin: 0; padding: 6px 12px; border: 2px solid var(--a-line); border-radius: 0; background: var(--a-card); color: inherit; font: inherit; }
-.acio-buscador input[type=search] { flex: 1 1 200px; min-width: 0; max-width: 420px; }
-.acio-buscador button { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); font-weight: 600; cursor: pointer; }
+.acio-search { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.acio-search > * { min-height: 44px; margin: 0; padding: 6px 12px; border: 2px solid var(--a-line); border-radius: 0; background: var(--a-card); color: inherit; font: inherit; }
+.acio-search input[type=search] { flex: 1 1 200px; min-width: 0; max-width: 420px; }
+.acio-search button { border-color: var(--a-pick); background: var(--a-pick); color: var(--a-pick-ink); font-weight: 600; cursor: pointer; }
 
-/* Fichas */
+/* Projects */
 .acio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 22px; }
 .acio-card { display: flex; flex-direction: column; min-width: 0; border: 2px solid var(--a-line); background: var(--a-card); scroll-margin-top: 16px; transition: transform .15s, box-shadow .15s; }
 .acio-card:hover { transform: translateY(-5px); box-shadow: 0 7px 0 var(--a-line); }
@@ -91,10 +91,10 @@ main, .acio-footer { padding: 28px max(16px, calc((100vw - 1240px) / 2)); }
 .acio-desc { overflow-wrap: anywhere; }
 .acio-foot { margin-top: auto; padding-top: 8px; font-size: 14px; }
 .acio-badge { display: inline-block; margin-right: 6px; padding: 1px 8px; color: #1d0f3f; font-weight: 700; }
-.acio-activo { background: #a6f000; }
-.acio-proximo { background: #21d7ea; }
-.acio-cerrado { background: #d9cff2; }
-.acio-vacio { padding: 40px 0; font-size: 18px; }
+.acio-active { background: #a6f000; }
+.acio-upcoming { background: #21d7ea; }
+.acio-closed { background: #d9cff2; }
+.acio-empty { padding: 40px 0; font-size: 18px; }
 .acio-footer { color: var(--a-soft); font-size: 14px; }
 
 @media (max-width: 640px) {

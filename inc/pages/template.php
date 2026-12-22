@@ -4,22 +4,22 @@ declare(strict_types=1);
 namespace Acio;
 
 $fields = [
-    'template_header' => ['Antes del listado', View::DEFAULT_HEADER, 2],
-    'template' => ['Cada proyecto', View::DEFAULT_TEMPLATE, 11],
-    'template_footer' => ['Después del listado', View::DEFAULT_FOOTER, 2],
+    'template_header' => ['Before the list', View::DEFAULT_HEADER, 2],
+    'template' => ['Each project', View::DEFAULT_TEMPLATE, 11],
+    'template_footer' => ['After the list', View::DEFAULT_FOOTER, 2],
 ];
 if ($post) {
-    $reset = input($_POST, 'accion') === 'original';
+    $reset = input($_POST, 'action') === 'reset';
     $values = [];
     foreach ($fields as $name => [, $default]) {
         $values[$name] = $reset ? $default : input($_POST, $name);
     }
     $repo->saveSettings($values);
-    flash($reset ? 'Plantilla original recuperada.' : 'Plantilla guardada.');
-    redirect('?p=plantilla');
+    flash($reset ? 'Original template restored.' : 'Template saved.');
+    redirect('?p=template');
 }
-page_top('Plantilla', 'plantilla');
-heading('Plantilla', 'El HTML que devuelve <code>acio_lista()</code>. Los estilos los pone tu web.');
+page_top('Template', 'template');
+heading('Template', 'The HTML returned by <code>acio_list()</code>. Your site provides the styles.');
 ?>
 <div class="split">
 <form method="post">
@@ -29,12 +29,12 @@ heading('Plantilla', 'El HTML que devuelve <code>acio_lista()</code>. Los estilo
   <label class="cell field"><span class="mono"><?= $label ?></span><textarea class="code" name="<?= $name ?>" rows="<?= $rows ?>" spellcheck="false"><?= e($repo->setting($name, $default)) ?></textarea></label>
   <?php endforeach ?>
   </div>
-  <div class="actions"><?= button('Guardar') ?><button class="link" name="accion" value="original">Volver a la plantilla original</button></div>
+  <div class="actions"><?= button('Save') ?><button class="link" name="action" value="reset">Restore the original template</button></div>
 </form>
 <section class="tags pad">
-  <h2>Marcadores</h2>
+  <h2>Tags</h2>
   <dl><?php foreach (View::TAGS as $tag => $meaning): ?><div><dt><code><?= $tag ?></code></dt><dd><?= e($meaning) ?></dd></div><?php endforeach ?>
-  <div><dt><code>{?url}…{/url}</code></dt><dd>El trozo de dentro solo sale si hay contenido. Vale con cualquier marcador</dd></div></dl>
+  <div><dt><code>{?url}…{/url}</code></dt><dd>The part inside is only printed when there is content. Works with any tag</dd></div></dl>
 </section>
 </div>
 <?php

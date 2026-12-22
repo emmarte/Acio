@@ -4,8 +4,6 @@ A small catalogue for your own projects: categories and subcategories, statuses,
 
 *Acio* is Galician for "bunch of grapes": many pieces hanging from the same place.
 
-The admin panel, the shortcode names and the text they output are in Spanish.
-
 ## Requirements
 
 - PHP 8.4 or later with `pdo_mysql` and `mbstring`. It will not run on earlier versions.
@@ -17,9 +15,16 @@ The admin panel, the shortcode names and the text they output are in Spanish.
 1. Create a database and a user. An existing database works too, since the tables are prefixed.
 2. Copy `config.sample.php` to `config.php` and fill in your details.
 3. Upload the folder under any name you like, for example `/acio`.
-4. Open `/acio/install.php`, choose the admin password and, once it finishes, delete `install.php`.
+4. Open `/acio/admin/` and choose the admin password.
 
-The admin panel lives at `/acio/admin/`.
+## Moving the admin panel
+
+The admin panel can live in any folder:
+
+- **Another name:** rename `admin/` to whatever you like. Nothing else needs to change.
+- **Another place:** move the folder and edit the path in its `index.php`, so that it points to Acio's `inc/panel.php`.
+
+The rest of Acio must stay together, in a folder your web server can reach, because the images and styles are served from there.
 
 ## Showing projects on your site
 
@@ -28,51 +33,85 @@ Acio has no public page of its own: it provides the data and your site provides 
 ```php
 <?php require_once '/full/path/to/acio/acio.php'; ?>
 
-<?= acio_filtros() ?>
-<?= acio_lista() ?>
+<?= acio_filters() ?>
+<?= acio_list() ?>
 ```
 
 | Shortcode | Returns |
 | --- | --- |
-| `acio_lista()` | The project list, using the template from the admin panel |
-| `acio_filtros()` | Status links, category links and search form together |
-| `acio_estados()`, `acio_categorias()`, `acio_buscador()` | Each of those filters on its own |
-| `acio_proyecto(7)` | A single project, by id |
-| `acio_nuevos(3)` | The three most recently opened active projects |
-| `acio_azar()` | A random active project |
-| `acio_total('activo')` | A number |
-| `acio_datos()` | An array, to build the HTML yourself |
+| `acio_list()` | The project list, using the template from the admin panel |
+| `acio_filters()` | Status links, category links and search form together |
+| `acio_statuses()`, `acio_categories()`, `acio_search()` | Each of those filters on its own |
+| `acio_project(7)` | A single project, by id |
+| `acio_newest(3)` | The three most recently opened active projects |
+| `acio_random()` | A random active project |
+| `acio_count('active')` | A number |
+| `acio_data()` | An array, to build the HTML yourself |
+| `acio_language('es')` | Nothing: it changes the language of the shortcodes that follow |
 
 They can be narrowed down and combined:
 
 ```php
-<?= acio_lista(estado: 'cerrado', orden: 'recientes') ?>
-<?= acio_lista(categoria: 3, limite: 5, filtrable: false) ?>
-<?= acio_nuevos(3, plantilla: '<p>{enlace}, {fechas}</p>') ?>
+<?= acio_list(status: 'closed', order: 'newest') ?>
+<?= acio_list(category: 3, limit: 5, filterable: false) ?>
+<?= acio_newest(3, template: '<p>{link}, {dates}</p>') ?>
 ```
 
 | Option | Meaning |
 | --- | --- |
-| `estado` | Status: `activo` (active), `proximo` (upcoming) or `cerrado` (closed). Pending projects are never shown |
-| `categoria` | Category id, subcategories included |
-| `orden` | Order: `nombre` (name), `recientes` (newest) or `antiguos` (oldest) |
-| `limite` | Maximum number of projects |
-| `plantilla` | HTML for each project, instead of the template from the admin panel |
-| `filtrable` | With `false`, the list ignores the filters on the page |
+| `status` | `active`, `upcoming` or `closed`. Pending projects are never shown |
+| `category` | Category id, subcategories included |
+| `order` | `name`, `newest` or `oldest` |
+| `limit` | Maximum number of projects |
+| `template` | HTML for each project, instead of the template from the admin panel |
+| `filterable` | With `false`, the list ignores the filters on the page |
 
 Not every shortcode takes every option; `acio.php` has the full signatures.
 
 Filters travel in the URL with an `a_` prefix, so they do not clash with your CMS parameters. In Textpattern, for example:
 
 ```html
-<txp:php>require_once '/full/path/to/acio/acio.php'; echo acio_lista();</txp:php>
+<txp:php>require_once '/full/path/to/acio/acio.php'; echo acio_list();</txp:php>
 ```
 
-The `ejemplo/` folder has a complete page built only with shortcodes. Copy it, change it or delete it.
+The `example/` folder has a complete page built only with shortcodes. Copy it, change it or delete it.
 
 ## Template
 
-**Plantilla**, in the admin panel, is where you edit the HTML for each project, using tags such as `{tema}` (subject), `{imagen}` (image) or `{fechas}` (dates). The full list is on that page. Anything inside `{?url}…{/url}` is only printed when that tag has content.
+**Template**, in the admin panel, is where you edit the HTML for each project. These are the tags you can use:
+
+| Tag | Content |
+| --- | --- |
+| `{id}` | Project id |
+| `{subject}` | Subject |
+| `{title}` | Site title |
+| `{type}` | Type of site |
+| `{url}` | Web address |
+| `{link}` | Subject linked to the address, or just the subject if there is none |
+| `{description}` | Description |
+| `{image}` | Full `<img>` tag, or nothing if there is no image |
+| `{image-path}` | Just the path of the image |
+| `{width}`, `{height}` | Image size |
+| `{categories}` | Categories with their full path |
+| `{status}` | Status, as text in the language of the site |
+| `{class}` | `active`, `upcoming` or `closed`, to use as a CSS class |
+| `{opened}`, `{closed}` | Opening and closing dates |
+| `{dates}` | Both dates as a phrase |
+
+Anything inside `{?url}…{/url}` is only printed when that tag has content. It works with any tag.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| Pending | A draft: only visible in the admin panel |
+| Upcoming | Announced, but not open yet |
+| Active | Open |
+| Closed | Finished or offline, kept for the record |
+
+## Languages
+
+The admin panel is in English. The text printed by the shortcodes can be in English, Spanish or Galician: set `language` in `config.php` to `en`, `es` or `gl`. On multilingual sites, call `acio_language('gl')` before the shortcodes. To add a language, copy one of the files in `inc/lang/`.
 
 ## Backups
 
@@ -80,7 +119,7 @@ Keep the database (the `acio_…` tables), `config.php` and the `uploads/` folde
 
 ## Forgotten admin password
 
-Delete the `admin_hash` row from the `acio_settings` table and open `install.php` again (upload it again if you deleted it). Your projects are kept; you will only be asked for a new password.
+Delete the `admin_hash` row from the `acio_settings` table and open the admin panel. Your projects are kept; you will only be asked for a new password.
 
 ## License
 

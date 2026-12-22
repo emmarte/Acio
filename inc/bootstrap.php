@@ -6,7 +6,7 @@ namespace Acio;
 use Pdo\Mysql;
 use RuntimeException;
 
-const VERSION = '1.2.0';
+const VERSION = '2.0.0';
 const ROOT = __DIR__ . '/..';
 const UPLOADS = ROOT . '/uploads';
 
@@ -15,18 +15,18 @@ require_once __DIR__ . '/Repository.php';
 require_once __DIR__ . '/Images.php';
 require_once __DIR__ . '/View.php';
 
-/** Configuración de config.php, leída una sola vez. */
+/** Settings from config.php, read once. */
 function config(): array
 {
     static $config = null;
     if ($config === null) {
         $file = ROOT . '/config.php';
         if (!is_file($file)) {
-            throw new RuntimeException('Falta config.php: copia config.sample.php y rellena los datos.');
+            throw new RuntimeException('config.php is missing: copy config.sample.php and fill in your details.');
         }
         $config = require $file;
         if (!preg_match('/^\w*$/', $config['db']['prefix'] ?? '')) {
-            throw new RuntimeException('El prefijo de tablas solo admite letras, números y guion bajo.');
+            throw new RuntimeException('The table prefix can only have letters, numbers and underscores.');
         }
     }
     return $config;
@@ -58,22 +58,41 @@ function repo(): Repository
     return $repo;
 }
 
-/** Ruta web de la carpeta de la aplicación, sin barra final. */
-function base_url(): string
+/** Web path of Acio's folder without a trailing slash, or null if it cannot be worked out. */
+function web_root(): ?string
 {
-    static $base = null;
-    if ($base === null) {
-        $base = config()['base_url'] ?? null;
-        if ($base === null) {
+    static $path = false;
+    if ($path === false) {
+        $path = is_file(ROOT . '/config.php') ? config()['base_url'] ?? null : null;
+        if ($path === null) {
             $root = str_replace('\\', '/', (string) realpath(ROOT));
-            $docroot = str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? ''));
-            $base = $docroot !== '' && str_starts_with($root . '/', rtrim($docroot, '/') . '/')
-                ? substr($root, strlen(rtrim($docroot, '/')))
-                : '';
+            $docroot = rtrim(str_replace('\\', '/', (string) realpath($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+            if ($docroot !== '' && str_starts_with("$root/", "$docroot/")) {
+                $path = substr($root, strlen($docroot));
+            }
         }
-        $base = rtrim($base, '/');
+        $path = $path === null ? null : rtrim($path, '/');
     }
-    return $base;
+    return $path;
+}
+
+/** Text printed by the shortcodes; with a value, changes the language first. */
+function language(?string $code = null): array
+{
+    static $strings = null;
+    if ($code !== null || $strings === null) {
+        $code ??= config()['language'] ?? 'en';
+        $file = __DIR__ . "/lang/$code.php";
+        if (!preg_match('/^[a-z]{2}(-[a-z]{2})?$/i', $code) || !is_file($file)) {
+            if ($strings !== null) {
+                throw new RuntimeException("Unknown language: $code");
+            }
+            error_log("acio: Unknown language: $code");
+            $file = __DIR__ . '/lang/en.php';
+        }
+        $strings = require $file;
+    }
+    return $strings;
 }
 
 function e(string|int|null $value): string
@@ -81,7 +100,7 @@ function e(string|int|null $value): string
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-/** Valor de texto de $_GET o $_POST; ignora los arrays que alguien mande a mano. */
+/** Text value from $_GET or $_POST; ignores arrays someone may send by hand. */
 function input(array $source, string $key, string $default = ''): string
 {
     $value = $source[$key] ?? $default;

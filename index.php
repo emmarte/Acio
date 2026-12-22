@@ -1,3 +1,4 @@
 <?php
-// Acio no tiene página pública propia: esta carpeta solo lleva al panel.
-header('Location: admin/');
+// Acio has no public page of its own, and this folder does not say where the admin panel is.
+http_response_code(404);
+echo 'Not found.';

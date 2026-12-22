@@ -1,87 +1,93 @@
 <?php
 /**
- * Shortcodes de Acio. Inclúyelo en cualquier página PHP:
+ * Acio shortcodes. Include this file in any PHP page:
  *
- *   <?php require_once '/ruta/a/acio/acio.php'; ?>
- *   <?= acio_lista() ?>
+ *   <?php require_once '/path/to/acio/acio.php'; ?>
+ *   <?= acio_list() ?>
  *
- * Devuelven HTML sin estilos (o datos, en acio_datos). No imprimen nada por su
- * cuenta y, si algo falla, lo apuntan en el registro de errores y devuelven vacío.
+ * They return unstyled HTML (or data, for acio_data). They never print anything
+ * themselves and, if something fails, they log it and return an empty value.
  *
- * Opciones comunes:
- *   estado     'activo', 'proximo' o 'cerrado'. Sin indicar, los tres.
- *   categoria  id de la categoría; incluye sus subcategorías.
- *   orden      'nombre', 'recientes' o 'antiguos'.
- *   limite     número máximo de proyectos.
- *   plantilla  HTML de cada proyecto, en lugar de la plantilla del panel.
+ * Common options:
+ *   status      'active', 'upcoming' or 'closed'. All three when omitted.
+ *   category    category id; includes its subcategories.
+ *   order       'name', 'newest' or 'oldest'.
+ *   limit       maximum number of projects.
+ *   template    HTML for each project, instead of the template in the admin panel.
  */
 declare(strict_types=1);
 
 require_once __DIR__ . '/inc/bootstrap.php';
 
-/** El listado. Con filtrable: true obedece a los filtros de acio_filtros(). */
-function acio_lista(?string $estado = null, ?int $categoria = null, string $orden = 'nombre', ?int $limite = null, ?string $plantilla = null, bool $filtrable = true): string
+/** The list. With filterable: true it follows the filters printed by acio_filters(). */
+function acio_list(?string $status = null, ?int $category = null, string $order = 'name', ?int $limit = null, ?string $template = null, bool $filterable = true): string
 {
-    return Acio\guard(fn() => Acio\View::items(Acio\View::select($estado, $categoria, $orden, $limite, $filtrable), $plantilla), '');
+    return Acio\guard(fn() => Acio\View::items(Acio\View::select($status, $category, $order, $limit, $filterable), $template), '');
 }
 
-/** Todos los filtros juntos: estados, categorías y buscador. */
-function acio_filtros(?string $estado = null, ?int $categoria = null): string
+/** All the filters together: statuses, categories and search. */
+function acio_filters(?string $status = null, ?int $category = null): string
 {
-    return ($estado === null ? acio_estados($categoria) : '') . acio_categorias($estado, $categoria) . acio_buscador();
+    return ($status === null ? acio_statuses($category) : '') . acio_categories($status, $category) . acio_search();
 }
 
-/** Enlaces para filtrar por estado. */
-function acio_estados(?int $categoria = null): string
+/** Links to filter by status. */
+function acio_statuses(?int $category = null): string
 {
-    return Acio\guard(fn() => Acio\View::statusNav($categoria), '');
+    return Acio\guard(fn() => Acio\View::statusNav($category), '');
 }
 
-/** Enlaces para filtrar por categoría; al entrar en una aparecen sus subcategorías. */
-function acio_categorias(?string $estado = null, ?int $categoria = null): string
+/** Links to filter by category; choosing one shows its subcategories. */
+function acio_categories(?string $status = null, ?int $category = null): string
 {
-    return Acio\guard(fn() => Acio\View::categoryNav($estado, $categoria), '');
+    return Acio\guard(fn() => Acio\View::categoryNav($status, $category), '');
 }
 
-/** Buscador con selector de orden. */
-function acio_buscador(): string
+/** Search form with an order selector. */
+function acio_search(): string
 {
     return Acio\guard(fn() => Acio\View::searchForm(), '');
 }
 
-/** Un proyecto concreto, por su número. */
-function acio_proyecto(int $id, ?string $plantilla = null): string
+/** A single project, by id. */
+function acio_project(int $id, ?string $template = null): string
 {
-    return Acio\guard(fn() => Acio\View::items(Acio\View::one($id), $plantilla, wrap: false), '');
+    return Acio\guard(fn() => Acio\View::items(Acio\View::one($id), $template, wrap: false), '');
 }
 
-/** Los últimos proyectos abiertos. */
-function acio_nuevos(int $limite = 1, ?string $plantilla = null): string
+/** The most recently opened active projects. */
+function acio_newest(int $limit = 1, ?string $template = null): string
 {
-    return acio_lista('activo', orden: 'recientes', limite: $limite, plantilla: $plantilla, filtrable: false);
+    return acio_list('active', order: 'newest', limit: $limit, template: $template, filterable: false);
 }
 
-/** Uno o varios proyectos al azar. */
-function acio_azar(int $limite = 1, ?string $estado = 'activo', ?string $plantilla = null): string
+/** One or more random projects. */
+function acio_random(int $limit = 1, ?string $status = 'active', ?string $template = null): string
 {
-    return Acio\guard(function () use ($limite, $estado, $plantilla) {
-        $listings = Acio\View::select($estado, filterable: false);
+    return Acio\guard(function () use ($limit, $status, $template) {
+        $listings = Acio\View::select($status, filterable: false);
         shuffle($listings);
-        return Acio\View::items(array_slice($listings, 0, max(0, $limite)), $plantilla);
+        return Acio\View::items(array_slice($listings, 0, max(0, $limit)), $template);
     }, '');
 }
 
-/** Cuántos proyectos hay. */
-function acio_total(?string $estado = null, ?int $categoria = null): int
+/** How many projects there are. */
+function acio_count(?string $status = null, ?int $category = null): int
 {
-    return Acio\guard(fn() => count(Acio\View::select($estado, $categoria, filterable: false)), 0);
+    return Acio\guard(fn() => count(Acio\View::select($status, $category, filterable: false)), 0);
 }
 
 /**
- * Los proyectos como array, para montar el HTML a mano. Textos sin escapar:
- * pásalos por htmlspecialchars(). 'descripcion' ya es HTML listo para imprimir.
+ * The projects as an array, to build the HTML yourself. Text is not escaped, so
+ * pass it through htmlspecialchars(). 'description' is HTML, ready to print.
  */
-function acio_datos(?string $estado = null, ?int $categoria = null, string $orden = 'nombre', ?int $limite = null, bool $filtrable = false): array
+function acio_data(?string $status = null, ?int $category = null, string $order = 'name', ?int $limit = null, bool $filterable = false): array
 {
-    return Acio\guard(fn() => array_map(Acio\View::data(...), Acio\View::select($estado, $categoria, $orden, $limite, $filtrable)), []);
+    return Acio\guard(fn() => array_map(Acio\View::data(...), Acio\View::select($status, $category, $order, $limit, $filterable)), []);
+}
+
+/** Changes the language of the shortcodes that follow, for multilingual sites. */
+function acio_language(string $language): void
+{
+    Acio\guard(fn() => Acio\language($language), null);
 }
