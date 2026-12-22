@@ -52,7 +52,7 @@ heading('Categories', $categories === [] ? '' : 'Deleting one moves its subcateg
 <div class="tree">
 <?php foreach ($categories as $category): ?>
 <details style="--depth:<?= $category['depth'] ?>">
-  <summary class="px"><?= e($category['name']) ?> <small class="mono"><?= $counts[$category['id']] === 1 ? '1 project' : $counts[$category['id']] . ' projects' ?></small></summary>
+  <summary><?= e($category['name']) ?> <small class="mono"><?= $counts[$category['id']] === 1 ? '1 project' : $counts[$category['id']] . ' projects' ?></small></summary>
   <form method="post">
     <?= csrf_field() ?><input type="hidden" name="id" value="<?= $category['id'] ?>">
     <div class="cells fields">

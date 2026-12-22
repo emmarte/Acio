@@ -82,15 +82,15 @@ function page_top(string $title, string $active = ''): void
 <body>
 <div class="frame">
 <header class="bar">
-  <a class="logo" href="./"><?= LOGO ?>ACIO</a>
+  <a class="logo" href="./"><?= LOGO ?>Acio</a>
   <?php if ($active !== ''): ?>
   <nav aria-label="Admin">
     <?php foreach ($links as $page => $label): ?>
-    <a class="tab mono px" href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+    <a class="tab mono" href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
-    <?php if (is_web_url($public)): ?><a class="tab mono px" href="<?= e($public) ?>">View site</a><?php endif ?>
-    <form method="post" action="?p=logout"><?= csrf_field() ?><button class="tab mono px">Log out</button></form>
-    <a class="tab mono px go" href="?p=project"<?= $active === 'project' ? ' aria-current="page"' : '' ?>>Add project</a>
+    <?php if (is_web_url($public)): ?><a class="tab mono" href="<?= e($public) ?>">View site</a><?php endif ?>
+    <form method="post" action="?p=logout"><?= csrf_field() ?><button class="tab mono">Log out</button></form>
+    <a class="tab mono go" href="?p=project"<?= $active === 'project' ? ' aria-current="page"' : '' ?>>Add project</a>
   </nav>
   <?php endif ?>
 </header>
@@ -113,22 +113,16 @@ function heading(string $title, string $lead = ''): void
     echo '<div class="cells top"><div class="cell pad"><h1>' . e($title) . '</h1>' . ($lead === '' ? '' : "<p>$lead</p>") . "</div></div>\n";
 }
 
-/** Plate with the bunch of grapes. */
-function plate(): void
-{
-    echo '<div class="plate">' . file_get_contents(__DIR__ . '/grapes.svg') . "</div>\n";
-}
-
 /** Date as shown in the panel, which is always in English. */
 function short_date(?string $date): string
 {
     return $date === null ? '' : new \DateTimeImmutable($date)->format('j M Y');
 }
 
-/** Main button, with its arrow. */
+/** Main button. */
 function button(string $label): string
 {
-    return '<button class="btn px">' . e($label) . '<i></i></button>';
+    return '<button class="btn">' . e($label) . '</button>';
 }
 
 function page_bottom(): void

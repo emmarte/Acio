@@ -40,8 +40,7 @@ foreach ($errors as $message) {
     notice($message);
 }
 ?>
-<div class="split">
-<div>
+<div class="solo">
 <?php heading($problem === '' ? 'Installation' : 'Not working yet', $problem === '' ? 'Two passwords and you are done.' : 'Fix it and reload this page.') ?>
 <?php if ($problem === ''): ?>
 <form method="post">
@@ -54,8 +53,6 @@ foreach ($errors as $message) {
   <div class="actions"><?= button('Install') ?></div>
 </form>
 <?php endif ?>
-</div>
-<?php plate() ?>
 </div>
 <?php
 page_bottom();

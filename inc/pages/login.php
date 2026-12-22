@@ -27,8 +27,7 @@ if ($error !== '') {
     notice($error);
 }
 ?>
-<div class="split">
-<div>
+<div class="solo">
 <?php heading('Log in') ?>
 <form method="post">
   <?= csrf_field() ?>
@@ -37,8 +36,6 @@ if ($error !== '') {
   </div>
   <div class="actions"><?= button('Log in') ?></div>
 </form>
-</div>
-<?php plate() ?>
 </div>
 <?php
 page_bottom();
