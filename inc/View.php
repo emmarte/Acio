@@ -250,9 +250,11 @@ final class View
         return $html;
     }
 
-    public static function searchForm(): string
+    public static function searchForm(string $order = 'name'): string
     {
         $text = language();
+        $chosen = input($_GET, 'a_order');
+        $order = in_array($chosen, self::ORDERS, true) ? $chosen : $order;
         $html = '<form class="acio-search" method="get" role="search">';
         foreach (self::strings($_GET) as $name => $value) {
             if (!in_array($name, ['a_q', 'a_order'], true)) {
@@ -262,7 +264,7 @@ final class View
         $html .= '<input type="search" name="a_q" value="' . e(input($_GET, 'a_q')) . '" placeholder="' . e($text['search']) . '" aria-label="' . e($text['search']) . '">'
             . '<select name="a_order" aria-label="' . e($text['order']) . '">';
         foreach ($text['orders'] as $value => $label) {
-            $html .= '<option value="' . $value . '"' . ($value === input($_GET, 'a_order') ? ' selected' : '') . '>' . e($label) . '</option>';
+            $html .= '<option value="' . $value . '"' . ($value === $order ? ' selected' : '') . '>' . e($label) . '</option>';
         }
         return $html . '</select><button>' . e($text['search']) . '</button></form>';
     }

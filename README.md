@@ -85,7 +85,7 @@ They can be narrowed down and combined:
 | --- | --- |
 | `status` | `active`, `upcoming` or `closed`. Pending projects are never shown |
 | `category` | Category id, subcategories included |
-| `order` | `name`, `newest` or `oldest` |
+| `order` | `name`, `newest` or `oldest`. Give `acio_filters()` or `acio_search()` the same one, so their selector matches the list |
 | `limit` | Maximum number of projects |
 | `template` | HTML for each project, instead of the template from the admin panel |
 | `filterable` | With `false`, the list ignores the filters on the page |

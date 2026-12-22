@@ -25,10 +25,10 @@ function acio_list(?string $status = null, ?int $category = null, string $order 
     return Acio\guard(fn() => Acio\View::items(Acio\View::select($status, $category, $order, $limit, $filterable), $template), '');
 }
 
-/** All the filters together: statuses, categories and search. */
-function acio_filters(?string $status = null, ?int $category = null): string
+/** All the filters together: statuses, categories and search. If the list has an order, give the same here. */
+function acio_filters(?string $status = null, ?int $category = null, string $order = 'name'): string
 {
-    return ($status === null ? acio_statuses($category) : '') . acio_categories($status, $category) . acio_search();
+    return ($status === null ? acio_statuses($category) : '') . acio_categories($status, $category) . acio_search($order);
 }
 
 /** Links to filter by status. */
@@ -43,10 +43,10 @@ function acio_categories(?string $status = null, ?int $category = null): string
     return Acio\guard(fn() => Acio\View::categoryNav($status, $category), '');
 }
 
-/** Search form with an order selector. */
-function acio_search(): string
+/** Search form with an order selector; order is the one selected until the visitor picks another. */
+function acio_search(string $order = 'name'): string
 {
-    return Acio\guard(fn() => Acio\View::searchForm(), '');
+    return Acio\guard(fn() => Acio\View::searchForm($order), '');
 }
 
 /** A single project, by id. */
