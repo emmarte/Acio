@@ -1,47 +1,49 @@
 # Acio
 
-Catálogo de proyectos propios para tu web: categorías con subcategorías, estados, búsqueda, plantilla editable y un panel sencillo. Se muestra en cualquier web mediante shortcodes PHP, con el diseño que tú quieras. PHP y MariaDB, sin dependencias ni paso de compilación.
+A small catalogue for your own projects: categories and subcategories, statuses, search, an editable template and a simple admin panel. It shows up on any website through PHP shortcodes, with whatever design you like. PHP and MariaDB, no dependencies and no build step.
 
-*Acio* es «racimo» en gallego: muchas piezas que cuelgan de un mismo sitio.
+*Acio* is Galician for "bunch of grapes": many pieces hanging from the same place.
 
-## Requisitos
+The admin panel, the shortcode names and the text they output are in Spanish.
 
-- PHP 8.4 o superior con `pdo_mysql` y `mbstring`. Con versiones anteriores no arranca.
-- MariaDB 10.6 o superior, o MySQL 8 o superior.
-- Apache o LiteSpeed con `.htaccess`. En nginx, bloquea tú `/inc/` y la ejecución de PHP en `/uploads/`.
+## Requirements
 
-## Instalación
+- PHP 8.4 or later with `pdo_mysql` and `mbstring`. It will not run on earlier versions.
+- MariaDB 10.6 or later, or MySQL 8 or later.
+- Apache or LiteSpeed with `.htaccess` support. On nginx, block `/inc/` and PHP execution in `/uploads/` yourself.
 
-1. Crea una base de datos y un usuario (también vale una que ya tengas: las tablas llevan prefijo).
-2. Copia `config.sample.php` como `config.php` y pon tus datos.
-3. Sube la carpeta con el nombre que quieras, por ejemplo `/acio`.
-4. Abre `/acio/install.php`, elige la contraseña del panel y, al terminar, borra `install.php`.
+## Installation
 
-El panel queda en `/acio/admin/`.
+1. Create a database and a user. An existing database works too, since the tables are prefixed.
+2. Copy `config.sample.php` to `config.php` and fill in your details.
+3. Upload the folder under any name you like, for example `/acio`.
+4. Open `/acio/install.php`, choose the admin password and, once it finishes, delete `install.php`.
 
-## Mostrar los proyectos en tu web
+The admin panel lives at `/acio/admin/`.
 
-Acio no tiene página pública propia: pone los datos y tu web pone el diseño. Los shortcodes son funciones PHP que devuelven HTML limpio, sin estilos ni JavaScript.
+## Showing projects on your site
+
+Acio has no public page of its own: it provides the data and your site provides the design. The shortcodes are PHP functions that return clean HTML, with no styles or JavaScript.
 
 ```php
-<?php require_once '/ruta/completa/acio/acio.php'; ?>
+<?php require_once '/full/path/to/acio/acio.php'; ?>
 
 <?= acio_filtros() ?>
 <?= acio_lista() ?>
 ```
 
-| Shortcode | Qué devuelve |
+| Shortcode | Returns |
 | --- | --- |
-| `acio_lista()` | El listado, según la plantilla del panel |
-| `acio_filtros()` | Estados, categorías y buscador juntos |
-| `acio_estados()`, `acio_categorias()`, `acio_buscador()` | Cada filtro por separado |
-| `acio_proyecto(7)` | Un proyecto concreto |
-| `acio_nuevos(3)` | Los tres últimos |
-| `acio_azar()` | Uno al azar |
-| `acio_total('activo')` | Un número |
-| `acio_datos()` | Un array, para montar el HTML a mano |
+| `acio_lista()` | The project list, using the template from the admin panel |
+| `acio_filtros()` | Status links, category links and search form together |
+| `acio_estados()`, `acio_categorias()`, `acio_buscador()` | Each of those filters on its own |
+| `acio_proyecto(7)` | A single project, by id |
+| `acio_nuevos(3)` | The three most recently opened active projects |
+| `acio_azar()` | A random active project |
+| `acio_total('activo')` | A number |
+| `acio_datos()` | An array, to build the HTML yourself |
 
-Se pueden acotar y combinar:
+They can be narrowed down and combined:
 
 ```php
 <?= acio_lista(estado: 'cerrado', orden: 'recientes') ?>
@@ -49,32 +51,39 @@ Se pueden acotar y combinar:
 <?= acio_nuevos(3, plantilla: '<p>{enlace}, {fechas}</p>') ?>
 ```
 
-- `estado`: `activo`, `proximo` o `cerrado`. Los pendientes nunca salen.
-- `orden`: `nombre`, `recientes` o `antiguos`.
-- `filtrable: false` hace que esa lista ignore los filtros de la página.
+| Option | Meaning |
+| --- | --- |
+| `estado` | Status: `activo` (active), `proximo` (upcoming) or `cerrado` (closed). Pending projects are never shown |
+| `categoria` | Category id, subcategories included |
+| `orden` | Order: `nombre` (name), `recientes` (newest) or `antiguos` (oldest) |
+| `limite` | Maximum number of projects |
+| `plantilla` | HTML for each project, instead of the template from the admin panel |
+| `filtrable` | With `false`, the list ignores the filters on the page |
 
-Los filtros viajan en la dirección con el prefijo `a_`, así que no chocan con los parámetros de tu CMS. En Textpattern, por ejemplo:
+Not every shortcode takes every option; `acio.php` has the full signatures.
+
+Filters travel in the URL with an `a_` prefix, so they do not clash with your CMS parameters. In Textpattern, for example:
 
 ```html
-<txp:php>require_once '/ruta/completa/acio/acio.php'; echo acio_lista();</txp:php>
+<txp:php>require_once '/full/path/to/acio/acio.php'; echo acio_lista();</txp:php>
 ```
 
-En la carpeta `ejemplo/` hay una página completa hecha solo con shortcodes. Puedes copiarla, cambiarla o borrarla.
+The `ejemplo/` folder has a complete page built only with shortcodes. Copy it, change it or delete it.
 
-## Plantilla
+## Template
 
-En **Plantilla**, dentro del panel, se edita el HTML de cada proyecto con marcadores como `{tema}`, `{imagen}` o `{fechas}`. Con `{?url}…{/url}` un trozo solo sale si hay contenido.
+**Plantilla**, in the admin panel, is where you edit the HTML for each project, using tags such as `{tema}` (subject), `{imagen}` (image) or `{fechas}` (dates). The full list is on that page. Anything inside `{?url}…{/url}` is only printed when that tag has content.
 
-## Copia de seguridad
+## Backups
 
-La base de datos (tablas `acio_…`), `config.php` y la carpeta `uploads/`.
+Keep the database (the `acio_…` tables), `config.php` and the `uploads/` folder.
 
-## He olvidado la contraseña del panel
+## Forgotten admin password
 
-Borra la fila `admin_hash` de la tabla `acio_settings` y vuelve a abrir `install.php` (súbelo otra vez si lo borraste). Los proyectos se conservan; solo se vuelve a pedir la contraseña.
+Delete the `admin_hash` row from the `acio_settings` table and open `install.php` again (upload it again if you deleted it). Your projects are kept; you will only be asked for a new password.
 
-## Licencia
+## License
 
-[GPL v3](LICENSE). Acio está inspirado en [Enthusiast](https://github.com/angelasabas/enthusiast), de Angela Sabas, pero su código es nuevo.
+[GPL v3](LICENSE). Acio is inspired by [Enthusiast](https://github.com/angelasabas/enthusiast), by Angela Sabas, but its code is new.
 
-Las tipografías del panel (Inter Tight y Geist Mono) y del ejemplo (Pixelify Sans y Figtree) llevan su propia licencia, la SIL Open Font License, junto a los archivos.
+The fonts used by the admin panel (Inter Tight and Geist Mono) and by the example (Pixelify Sans and Figtree) are distributed under their own license, the SIL Open Font License, included next to the font files.
