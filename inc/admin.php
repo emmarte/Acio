@@ -57,9 +57,12 @@ function redirect(string $to): never
     exit;
 }
 
+const LOGO = '<svg viewBox="0 0 34 36" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="6" cy="13" r="5"/><circle cx="17" cy="13" r="5"/><circle cx="28" cy="13" r="5"/><circle cx="11.5" cy="22.5" r="5"/><circle cx="22.5" cy="22.5" r="5" fill="#e64926" stroke="#e64926"/><circle cx="17" cy="31" r="4.2"/><path d="M17 8C17 5 16 3 14 1"/></svg>';
+
 function page_top(string $title, string $active = '', string $css = '../assets/'): void
 {
-    $links = ['fichas' => 'Fichas', 'categorias' => 'Categorías', 'plantilla' => 'Plantilla', 'ajustes' => 'Ajustes'];
+    $links = ['fichas' => 'Proyectos', 'categorias' => 'Categorías', 'plantilla' => 'Plantilla', 'ajustes' => 'Ajustes'];
+    $public = $active === '' ? '' : repo()->setting('public_url');
     ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -67,30 +70,56 @@ function page_top(string $title, string $active = '', string $css = '../assets/'
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title><?= e($title) ?> · Panel</title>
+<title><?= e($title) ?> · Acio</title>
 <link rel="stylesheet" href="<?= $css ?>admin.css?v=<?= VERSION ?>">
 </head>
-<body class="admin">
-<?php if ($active !== ''): ?>
+<body>
+<div class="frame">
 <header class="bar">
+  <a class="logo" href="./"><?= LOGO ?>ACIO</a>
+  <?php if ($active !== ''): ?>
   <nav aria-label="Panel">
     <?php foreach ($links as $page => $label): ?>
-    <a href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
+    <a class="tab mono px" href="?p=<?= $page ?>"<?= $page === $active ? ' aria-current="page"' : '' ?>><?= $label ?></a>
     <?php endforeach ?>
+    <?php if (is_web_url($public)): ?><a class="tab mono px" href="<?= e($public) ?>">Ver la web</a><?php endif ?>
+    <form method="post" action="?p=salir"><?= csrf_field() ?><button class="tab mono px">Salir</button></form>
+    <a class="tab mono px go" href="?p=ficha"<?= $active === 'ficha' ? ' aria-current="page"' : '' ?>>Añadir proyecto</a>
   </nav>
-  <?php if (is_web_url(repo()->setting('public_url'))): ?><a href="<?= e(repo()->setting('public_url')) ?>">Ver la web</a><?php endif ?>
-  <form method="post" action="?p=salir"><?= csrf_field() ?><button class="plain">Salir</button></form>
+  <?php endif ?>
 </header>
-<?php endif ?>
 <main>
 <?php
     foreach ($_SESSION['flash'] ?? [] as [$kind, $message]) {
-        echo '<p class="notice ' . e($kind) . '" role="status">' . e($message) . '</p>';
+        notice($message, $kind);
     }
     unset($_SESSION['flash']);
 }
 
+function notice(string $message, string $kind = 'error'): void
+{
+    echo '<p class="notice ' . e($kind) . '" role="' . ($kind === 'error' ? 'alert' : 'status') . '">' . e($message) . "</p>\n";
+}
+
+/** Título de la página, en su celda. */
+function heading(string $title, string $lead = ''): void
+{
+    echo '<div class="cells top"><div class="cell pad"><h1>' . e($title) . '</h1>' . ($lead === '' ? '' : "<p>$lead</p>") . "</div></div>\n";
+}
+
+/** Lámina con el racimo. */
+function plate(): void
+{
+    echo '<div class="plate">' . file_get_contents(__DIR__ . '/racimo.svg') . "</div>\n";
+}
+
+/** Botón principal, con su flecha. */
+function button(string $label): string
+{
+    return '<button class="btn px">' . e($label) . '<i></i></button>';
+}
+
 function page_bottom(): void
 {
-    echo "</main>\n</body>\n</html>\n";
+    echo "</main>\n</div>\n</body>\n</html>\n";
 }

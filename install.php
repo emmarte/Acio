@@ -50,20 +50,29 @@ if ($problem === '' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 page_top('Instalación', css: 'assets/');
+if ($problem !== '') {
+    notice($problem);
+}
+foreach ($errors as $message) {
+    notice($message);
+}
 ?>
-<h1>Instalación</h1>
-<?php if ($problem !== ''): ?>
-<p class="notice error"><?= e($problem) ?></p>
-<?php else: ?>
-<?php foreach ($errors as $message): ?><p class="notice error"><?= e($message) ?></p><?php endforeach ?>
-<form method="post" class="sheet narrow">
+<div class="split">
+<div>
+<?php heading('Instalación', $problem === '' ? 'Dos contraseñas y listo.' : 'Corrígelo y recarga esta página.') ?>
+<?php if ($problem === ''): ?>
+<form method="post">
   <?= csrf_field() ?>
-  <label>Contraseña de la base de datos <small>La misma que has puesto en config.php.</small>
-    <input type="password" name="db_password" autocomplete="off"></label>
-  <label>Contraseña nueva para el panel <small>Mínimo 10 caracteres.</small>
-    <input type="password" name="password" minlength="10" autocomplete="new-password" required></label>
-  <label>Repítela <input type="password" name="password2" autocomplete="new-password" required></label>
-  <p><button>Instalar</button></p>
+  <div class="cells fields">
+  <label class="cell field wide"><span class="mono">Contraseña de la base de datos</span><small>La misma que has puesto en config.php.</small><input type="password" name="db_password" autocomplete="off"></label>
+  <label class="cell field"><span class="mono">Contraseña nueva para el panel</span><small>Mínimo 10 caracteres.</small><input type="password" name="password" minlength="10" autocomplete="new-password" required></label>
+  <label class="cell field"><span class="mono">Repítela</span><small>La del panel.</small><input type="password" name="password2" autocomplete="new-password" required></label>
+  </div>
+  <div class="actions"><?= button('Instalar') ?></div>
 </form>
-<?php endif;
+<?php endif ?>
+</div>
+<?php plate() ?>
+</div>
+<?php
 page_bottom();

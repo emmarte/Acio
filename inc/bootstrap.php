@@ -6,7 +6,7 @@ namespace Acio;
 use Pdo\Mysql;
 use RuntimeException;
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const ROOT = __DIR__ . '/..';
 const UPLOADS = ROOT . '/uploads';
 

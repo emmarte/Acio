@@ -19,41 +19,49 @@ $listings = $repo->listings($status === null ? Status::cases() : [$status], sear
 $counts = $repo->statusCounts();
 $categories = $repo->categories();
 
-page_top('Fichas', 'fichas');
-?>
-<div class="head"><h1>Fichas</h1><a class="action" href="?p=ficha">Añadir ficha</a></div>
-<?php if (array_sum($counts) === 0): ?>
-<p class="blank">Todavía no hay ninguna. <a href="?p=ficha">Añade la primera</a>.</p>
+page_top('Proyectos', 'fichas');
+if (array_sum($counts) === 0): ?>
+<div class="split">
+<div>
+<?php heading('Aún no hay proyectos', 'Cuando añadas el primero aparecerá aquí y en las páginas donde uses los shortcodes.') ?>
+<div class="actions"><a class="btn px" href="?p=ficha">Añadir el primero<i></i></a></div>
+</div>
+<?php plate() ?>
+</div>
 <?php else: ?>
-<form class="search" method="get">
-  <input type="search" name="q" value="<?= e($search) ?>" placeholder="Buscar por tema, título, dirección o descripción" aria-label="Buscar">
-  <select name="estado" aria-label="Estado">
-    <option value="">Todos los estados (<?= array_sum($counts) ?>)</option>
-    <?php foreach (Status::cases() as $case): ?>
-    <option value="<?= $case->slug() ?>"<?= $case === $status ? ' selected' : '' ?>><?= $case->plural() ?> (<?= $counts[$case->value] ?>)</option>
+<div class="cells top stats">
+  <div class="cell pad"><h1>Proyectos</h1></div>
+  <nav class="counts" aria-label="Filtrar por estado">
+    <?php foreach (Status::cases() as $case):
+        $on = $case === $status;
+        $query = array_filter(['estado' => $on ? '' : $case->slug(), 'q' => $search], fn($v) => $v !== ''); ?>
+    <a class="cell count px" href="?<?= e(http_build_query($query)) ?>"<?= $on ? ' aria-current="true"' : '' ?>><span class="mono"><?= $case->plural() ?></span><span class="big" style="font-size:40px"><?= $counts[$case->value] ?></span></a>
     <?php endforeach ?>
-  </select>
-  <button>Filtrar</button>
+  </nav>
+</div>
+<form class="cells" method="get">
+  <?php if ($status !== null): ?><input type="hidden" name="estado" value="<?= $status->slug() ?>"><?php endif ?>
+  <div class="search">
+    <label class="cell field"><span class="mono">Buscar</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Tema, título, dirección o descripción"></label>
+    <button class="tab mono px go">Buscar</button>
+  </div>
 </form>
 <?php if ($listings === []): ?>
-<p class="blank">Nada coincide con esa búsqueda.</p>
-<?php else: ?>
-<div class="scroll">
-<table>
-  <thead><tr><th>Imagen</th><th>Tema</th><th>Categorías</th><th>Apertura</th><th>Estado</th><th><span class="hidden">Acciones</span></th></tr></thead>
-  <tbody>
-  <?php foreach ($listings as $listing): ?>
-  <tr>
-    <td class="thumb"><?php if ($listing['image']): ?><img src="../uploads/<?= e($listing['image']) ?>" alt="" loading="lazy"><?php else: ?><small>Sin imagen</small><?php endif ?></td>
-    <td><a href="?p=ficha&amp;id=<?= $listing['id'] ?>"><strong><?= e($listing['subject']) ?></strong></a><br><small><?= e($listing['title']) ?></small></td>
-    <td><?= e(implode(', ', array_map(fn($id) => $categories[$id]['path'] ?? '', $listing['categories']))) ?></td>
-    <td class="nowrap"><?= e(View::date($listing['opened'])) ?></td>
-    <td><span class="badge <?= $listing['status']->slug() ?>"><?= $listing['status']->label() ?></span></td>
-    <td class="nowrap"><?php if (is_web_url($listing['url'])): ?><a href="<?= e($listing['url']) ?>">Visitar</a><?php endif ?></td>
-  </tr>
-  <?php endforeach ?>
-  </tbody>
-</table>
-</div>
-<?php endif; endif;
+<p class="pad">Nada coincide con esa búsqueda. <a href="./">Ver todos</a></p>
+<?php endif ?>
+<ul class="rows">
+<?php foreach ($listings as $listing): ?>
+  <li>
+    <a class="row px" href="?p=ficha&amp;id=<?= $listing['id'] ?>">
+      <span class="thumb"><?php if ($listing['image']): ?><img src="../uploads/<?= e($listing['image']) ?>" alt="" loading="lazy"><?php else: ?><svg viewBox="0 0 112 60" fill="none" stroke="currentColor"><path d="M.5.5h111v59H.5zM.5.5l111 59M111.5.5l-111 59"/></svg><?php endif ?></span>
+      <span><strong><?= e($listing['subject']) ?></strong><small><?= e($listing['title']) ?></small></span>
+      <small><?= e(implode(', ', array_map(fn($id) => $categories[$id]['path'] ?? '', $listing['categories']))) ?></small>
+      <span class="mono"><?= e(View::date($listing['opened'])) ?></span>
+      <span class="mono state <?= $listing['status']->slug() ?>"><?= $listing['status']->label() ?></span>
+    </a>
+    <?php if (is_web_url($listing['url'])): ?><a class="visit px" href="<?= e($listing['url']) ?>" aria-label="Visitar <?= e($listing['subject']) ?>"><i></i></a><?php endif ?>
+  </li>
+<?php endforeach ?>
+</ul>
+<?php endif;
 page_bottom();

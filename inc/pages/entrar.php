@@ -23,13 +23,22 @@ if ($post && isset($_POST['password'])) {
     }
 }
 page_top('Entrar');
+if ($error !== '') {
+    notice($error);
+}
 ?>
-<h1>Panel</h1>
-<?php if ($error !== ''): ?><p class="notice error" role="alert"><?= e($error) ?></p><?php endif ?>
-<form method="post" class="sheet narrow">
+<div class="split">
+<div>
+<?php heading('Panel') ?>
+<form method="post">
   <?= csrf_field() ?>
-  <label>Contraseña <input type="password" name="password" autocomplete="current-password" required autofocus></label>
-  <p><button>Entrar</button></p>
+  <div class="cells">
+  <label class="cell field"><span class="mono">Contraseña</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+  </div>
+  <div class="actions"><?= button('Entrar') ?></div>
 </form>
+</div>
+<?php plate() ?>
+</div>
 <?php
 page_bottom();

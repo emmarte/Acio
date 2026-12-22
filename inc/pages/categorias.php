@@ -10,7 +10,7 @@ if ($post) {
         flash('Esa categoría ya no existe.', 'error');
     } elseif (input($_POST, 'accion') === 'borrar' && $id !== null) {
         $repo->deleteCategory($id);
-        flash("Categoría «{$categories[$id]['name']}» borrada. Sus fichas siguen ahí.");
+        flash("Categoría «{$categories[$id]['name']}» borrada. Sus proyectos siguen ahí.");
     } else {
         $name = mb_substr(input($_POST, 'name'), 0, 255);
         $parent = ctype_digit(input($_POST, 'parent')) ? (int) input($_POST, 'parent') : null;
@@ -39,27 +39,30 @@ $options = function (?int $selected, array $exclude = []) use ($categories): str
     return $html;
 };
 page_top('Categorías', 'categorias');
+heading('Categorías', $categories === [] ? '' : 'Al borrar una, sus subcategorías suben un nivel y los proyectos se conservan.');
 ?>
-<h1>Categorías</h1>
-<form method="post" class="sheet row">
+<form method="post">
   <?= csrf_field() ?>
-  <label>Nombre <input name="name" maxlength="255" required></label>
-  <label>Dentro de <select name="parent"><?= $options(null) ?></select></label>
-  <button>Añadir</button>
+  <div class="cells fields">
+    <label class="cell field"><span class="mono">Categoría nueva</span><input name="name" maxlength="255" placeholder="Nombre" required></label>
+    <label class="cell field"><span class="mono">Dentro de</span><select name="parent"><?= $options(null) ?></select></label>
+  </div>
+  <div class="cells"><div class="cell actions"><?= button('Añadir') ?></div></div>
 </form>
 <div class="tree">
-<?php foreach ($categories as $category): $formId = 'c' . $category['id']; ?>
+<?php foreach ($categories as $category): ?>
 <details style="--depth:<?= $category['depth'] ?>">
-  <summary><?= e($category['name']) ?> <small><?= $counts[$category['id']] === 1 ? '1 ficha' : $counts[$category['id']] . ' fichas' ?></small></summary>
-  <form method="post" class="row" id="<?= $formId ?>">
+  <summary class="px"><?= e($category['name']) ?> <small class="mono"><?= $counts[$category['id']] === 1 ? '1 proyecto' : $counts[$category['id']] . ' proyectos' ?></small></summary>
+  <form method="post">
     <?= csrf_field() ?><input type="hidden" name="id" value="<?= $category['id'] ?>">
-    <label>Nombre <input name="name" maxlength="255" value="<?= e($category['name']) ?>" required></label>
-    <label>Dentro de <select name="parent"><?= $options($category['parent_id'], $repo->subtree($category['id'])) ?></select></label>
-    <button>Guardar</button>
-    <button class="red" name="accion" value="borrar" formnovalidate>Borrar</button>
+    <div class="cells fields">
+      <label class="cell field"><span class="mono">Nombre</span><input name="name" maxlength="255" value="<?= e($category['name']) ?>" required></label>
+      <label class="cell field"><span class="mono">Dentro de</span><select name="parent"><?= $options($category['parent_id'], $repo->subtree($category['id'])) ?></select></label>
+    </div>
+    <div class="actions"><?= button('Guardar') ?><button class="link red" name="accion" value="borrar" formnovalidate>Borrar</button></div>
   </form>
 </details>
 <?php endforeach ?>
 </div>
-<?php if ($categories !== []): ?><p><small>Al borrar una categoría, sus subcategorías suben un nivel y las fichas se conservan.</small></p><?php endif;
+<?php
 page_bottom();

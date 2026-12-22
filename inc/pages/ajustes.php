@@ -31,20 +31,24 @@ if ($post) {
     redirect('?p=ajustes');
 }
 page_top('Ajustes', 'ajustes');
+heading('Ajustes');
 ?>
-<h1>Ajustes</h1>
-<form method="post" class="sheet narrow">
+<form method="post">
   <?= csrf_field() ?>
-  <label>Página donde muestras los proyectos <small>Para el enlace «Ver la web» del panel. Opcional.</small><input type="url" name="public_url" placeholder="https://" value="<?= e($repo->setting('public_url')) ?>"></label>
-  <p><button>Guardar</button></p>
+  <div class="cells">
+  <label class="cell field"><span class="mono">Página donde muestras los proyectos, opcional</span><small>Para el enlace «Ver la web» del panel.</small><input type="url" name="public_url" placeholder="https://" value="<?= e($repo->setting('public_url')) ?>"></label>
+  </div>
+  <div class="cells"><div class="cell actions"><?= button('Guardar') ?></div></div>
 </form>
-<h2>Contraseña del panel</h2>
-<form method="post" class="sheet narrow">
+<div class="cells"><div class="cell pad"><h2>Contraseña del panel</h2></div></div>
+<form method="post">
   <?= csrf_field() ?>
-  <label>Contraseña actual <input type="password" name="password" autocomplete="current-password" required></label>
-  <label>Contraseña nueva <small>Mínimo 10 caracteres.</small><input type="password" name="new_password" minlength="10" autocomplete="new-password" required></label>
-  <label>Repítela <input type="password" name="new_password2" autocomplete="new-password" required></label>
-  <p><button>Cambiar contraseña</button></p>
+  <div class="cells fields three">
+  <label class="cell field"><span class="mono">Contraseña actual</span><input type="password" name="password" autocomplete="current-password" required></label>
+  <label class="cell field"><span class="mono">Nueva, mínimo 10 caracteres</span><input type="password" name="new_password" minlength="10" autocomplete="new-password" required></label>
+  <label class="cell field"><span class="mono">Repite la nueva</span><input type="password" name="new_password2" autocomplete="new-password" required></label>
+  </div>
+  <div class="actions"><?= button('Cambiar contraseña') ?></div>
 </form>
 <?php
 page_bottom();

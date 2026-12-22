@@ -77,4 +77,4 @@ Borra la fila `admin_hash` de la tabla `acio_settings` y vuelve a abrir `install
 
 [GPL v3](LICENSE). Acio está inspirado en [Enthusiast](https://github.com/angelasabas/enthusiast), de Angela Sabas, pero su código es nuevo.
 
-Las tipografías Pixelify Sans y Figtree se distribuyen con su propia licencia, la SIL Open Font License (en `assets/fonts/`).
+Las tipografías del panel (Inter Tight y Geist Mono) y del ejemplo (Pixelify Sans y Figtree) llevan su propia licencia, la SIL Open Font License, junto a los archivos.

@@ -6,7 +6,7 @@ namespace Acio;
 $id = ctype_digit(input($_GET, 'id')) ? (int) input($_GET, 'id') : null;
 $saved = $id === null ? null : $repo->listing($id);
 if ($id !== null && $saved === null) {
-    flash('Esa ficha ya no existe.', 'error');
+    flash('Ese proyecto ya no existe.', 'error');
     redirect('./');
 }
 $listing = $saved ?? [
@@ -75,47 +75,51 @@ if ($post) {
 }
 
 $types = $repo->query('SELECT DISTINCT type FROM {listings} WHERE type <> ? ORDER BY type', [''])->fetchAll(\PDO::FETCH_COLUMN);
-page_top($id === null ? 'Añadir ficha' : $saved['subject'], 'fichas');
+page_top($id === null ? 'Añadir proyecto' : $saved['subject'], $id === null ? 'ficha' : 'fichas');
+foreach (array_unique($errors) as $message) {
+    notice($message);
+}
+heading($id === null ? 'Añadir proyecto' : $saved['subject']);
 ?>
-<h1><?= $id === null ? 'Añadir ficha' : e($saved['subject']) ?></h1>
-<?php foreach (array_unique($errors) as $message): ?><p class="notice error" role="alert"><?= e($message) ?></p><?php endforeach ?>
-<form method="post" enctype="multipart/form-data" class="sheet">
+<form method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
-  <div class="cols">
-    <label>Tema <small>De qué trata: lo que se lee en grande.</small><input name="subject" maxlength="255" value="<?= e($listing['subject']) ?>" required></label>
-    <label>Título del sitio <small>Opcional.</small><input name="title" maxlength="255" value="<?= e($listing['title']) ?>"></label>
-    <label>Tipo <small>Web, archivo, herramienta, blog…</small><input name="type" maxlength="100" list="types" value="<?= e($listing['type']) ?>"></label>
-    <label>Estado <small>Los pendientes no salen en la web.</small><select name="status">
-      <?php foreach (Status::cases() as $case): ?><option value="<?= $case->slug() ?>"<?= $case === $listing['status'] ? ' selected' : '' ?>><?= $case->label() ?></option><?php endforeach ?>
+  <div class="cells fields">
+    <label class="cell field"><span class="mono">Tema</span><input name="subject" maxlength="255" value="<?= e($listing['subject']) ?>" required></label>
+    <label class="cell field"><span class="mono">Título del sitio, opcional</span><input name="title" maxlength="255" value="<?= e($listing['title']) ?>"></label>
+    <label class="cell field"><span class="mono">Tipo</span><input name="type" maxlength="100" list="types" placeholder="Web, archivo, herramienta, blog…" value="<?= e($listing['type']) ?>"></label>
+    <label class="cell field"><span class="mono">Estado</span><select name="status">
+      <?php foreach (Status::cases() as $case): ?><option value="<?= $case->slug() ?>"<?= $case === $listing['status'] ? ' selected' : '' ?>><?= $case->label() ?><?= $case === Status::Pending ? ' (no sale en la web)' : '' ?></option><?php endforeach ?>
     </select></label>
-    <label class="wide">Dirección <small>Déjala en blanco si el sitio ya no existe.</small><input name="url" type="url" maxlength="500" placeholder="https://" value="<?= e($listing['url']) ?>"></label>
-    <label>Fecha de apertura <input type="date" name="opened" value="<?= e($listing['opened']) ?>"></label>
-    <label>Fecha de cierre <input type="date" name="closed" value="<?= e($listing['closed']) ?>"></label>
-    <label class="wide">Descripción <small>Texto normal o HTML.</small><textarea name="description" rows="5"><?= e($listing['description']) ?></textarea></label>
+    <label class="cell field wide"><span class="mono">Dirección, en blanco si ya no existe</span><input name="url" type="url" maxlength="500" placeholder="https://" value="<?= e($listing['url']) ?>"></label>
+    <label class="cell field"><span class="mono">Fecha de apertura</span><input type="date" name="opened" value="<?= e($listing['opened']) ?>"></label>
+    <label class="cell field"><span class="mono">Fecha de cierre</span><input type="date" name="closed" value="<?= e($listing['closed']) ?>"></label>
+    <label class="cell field wide"><span class="mono">Descripción, texto normal o HTML</span><textarea name="description" rows="5"><?= e($listing['description']) ?></textarea></label>
+    <fieldset class="cell group">
+      <legend class="mono">Categorías</legend>
+      <?php if ($repo->categories() === []): ?><p class="checks">Aún no hay. Créalas en <a href="?p=categorias">Categorías</a>.</p><?php endif ?>
+      <div class="checks">
+      <?php foreach ($repo->categories() as $category): ?>
+        <label class="check" style="--depth:<?= $category['depth'] ?>"><input type="checkbox" name="categories[]" value="<?= $category['id'] ?>"<?= in_array($category['id'], $listing['categories'], true) ? ' checked' : '' ?>> <?= e($category['name']) ?></label>
+      <?php endforeach ?>
+      </div>
+    </fieldset>
+    <div class="cell">
+      <?php if ($saved !== null && $saved['image']): ?>
+      <div class="group"><span class="mono">Imagen actual</span>
+        <img class="current" src="../uploads/<?= e($saved['image']) ?>" alt="Imagen actual">
+        <label class="check"><input type="checkbox" name="remove_image" value="1"> Quitarla</label>
+      </div>
+      <?php endif ?>
+      <label class="field"><span class="mono">Subir una imagen</span><small>GIF, PNG, JPG, WebP o AVIF, hasta 4 MB.</small><input type="file" name="image" accept="image/gif,image/png,image/jpeg,image/webp,image/avif"></label>
+    </div>
   </div>
   <datalist id="types"><?php foreach ($types as $type): ?><option value="<?= e($type) ?>"><?php endforeach ?></datalist>
-  <fieldset><legend>Categorías</legend>
-    <?php if ($repo->categories() === []): ?><p>Aún no hay. Créalas en <a href="?p=categorias">Categorías</a>.</p><?php endif ?>
-    <div class="checks">
-    <?php foreach ($repo->categories() as $category): ?>
-      <label style="--depth:<?= $category['depth'] ?>"><input type="checkbox" name="categories[]" value="<?= $category['id'] ?>"<?= in_array($category['id'], $listing['categories'], true) ? ' checked' : '' ?>> <?= e($category['name']) ?></label>
-    <?php endforeach ?>
-    </div>
-  </fieldset>
-  <fieldset><legend>Imagen</legend>
-    <?php if ($saved !== null && $saved['image']): ?>
-    <p><img class="current" src="../uploads/<?= e($saved['image']) ?>" alt="Imagen actual"></p>
-    <p><label class="inline"><input type="checkbox" name="remove_image" value="1"> Quitar la imagen actual</label></p>
-    <?php endif ?>
-    <label>Subir una imagen <small>GIF, PNG, JPG, WebP o AVIF, hasta 4 MB.</small>
-      <input type="file" name="image" accept="image/gif,image/png,image/jpeg,image/webp,image/avif"></label>
-  </fieldset>
-  <p><button>Guardar</button> <a href="./">Cancelar</a></p>
+  <div class="actions"><?= button('Guardar') ?><a class="link" href="./">Cancelar</a></div>
 </form>
 <?php if ($id !== null): ?>
-<details class="danger"><summary>Borrar esta ficha</summary>
+<details class="danger"><summary class="mono">Borrar este proyecto</summary>
   <form method="post" action="./"><?= csrf_field() ?><input type="hidden" name="accion" value="borrar"><input type="hidden" name="id" value="<?= $id ?>">
-    <p>Se borran la ficha y su imagen, y no se puede deshacer.</p><button class="red">Borrar «<?= e($saved['subject']) ?>»</button></form>
+    <p>Se borran el proyecto y su imagen, y no se puede deshacer.</p><button class="link red">Borrar «<?= e($saved['subject']) ?>»</button></form>
 </details>
 <?php endif;
 page_bottom();
