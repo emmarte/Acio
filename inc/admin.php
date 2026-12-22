@@ -86,6 +86,9 @@ function page_top(string $title, string $active = ''): void
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><?= e($title) ?> · Acio</title>
+<link rel="icon" href="<?= e(asset('assets/icon.svg')) ?>" type="image/svg+xml">
+<link rel="icon" href="<?= e(asset('assets/icon.png')) ?>" type="image/png" sizes="180x180">
+<link rel="apple-touch-icon" href="<?= e(asset('assets/icon.png')) ?>">
 <link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>?v=<?= VERSION ?>">
 </head>
 <body>
