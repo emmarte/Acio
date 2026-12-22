@@ -106,7 +106,7 @@ heading($id === null ? 'Add project' : $saved['subject']);
     <div class="cell">
       <?php if ($saved !== null && $saved['image']): ?>
       <div class="group"><span class="mono">Current image</span>
-        <img class="current" src="<?= e(asset("uploads/{$saved['image']}")) ?>" alt="Current image">
+        <img class="current" src="<?= e(uploads_url() . '/' . $saved['image']) ?>" alt="Current image">
         <label class="check"><input type="checkbox" name="remove_image" value="1"> Remove it</label>
       </div>
       <?php endif ?>

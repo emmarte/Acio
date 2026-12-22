@@ -53,7 +53,7 @@ if (array_sum($counts) === 0): ?>
 <?php foreach ($listings as $listing): ?>
   <li>
     <a class="row px" href="?p=project&amp;id=<?= $listing['id'] ?>">
-      <span class="thumb"><?php if ($listing['image']): ?><img src="<?= e(asset("uploads/{$listing['image']}")) ?>" alt="" loading="lazy"><?php else: ?><svg viewBox="0 0 112 60" fill="none" stroke="currentColor"><path d="M.5.5h111v59H.5zM.5.5l111 59M111.5.5l-111 59"/></svg><?php endif ?></span>
+      <span class="thumb"><?php if ($listing['image']): ?><img src="<?= e(uploads_url() . '/' . $listing['image']) ?>" alt="" loading="lazy"><?php else: ?><svg viewBox="0 0 112 60" fill="none" stroke="currentColor"><path d="M.5.5h111v59H.5zM.5.5l111 59M111.5.5l-111 59"/></svg><?php endif ?></span>
       <span><strong><?= e($listing['subject']) ?></strong><small><?= e($listing['title']) ?></small></span>
       <small><?= e(implode(', ', array_map(fn($id) => $categories[$id]['path'] ?? '', $listing['categories']))) ?></small>
       <span class="mono"><?= e(short_date($listing['opened'])) ?></span>

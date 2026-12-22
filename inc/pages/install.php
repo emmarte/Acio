@@ -17,8 +17,8 @@ if ($problem === '' && $post) {
     if ($password !== ($_POST['password2'] ?? '')) {
         $errors[] = 'The two admin passwords do not match.';
     }
-    if (!is_writable(UPLOADS)) {
-        $errors[] = 'PHP cannot write to the uploads folder. Set its permissions (755) and try again.';
+    if (!is_writable(uploads_path())) {
+        $errors[] = 'PHP cannot write to the images folder. Check that it exists and its permissions (755), and try again.';
     }
     if ($errors === []) {
         $repo->install();

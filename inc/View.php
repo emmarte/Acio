@@ -130,7 +130,7 @@ final class View
             'type' => $listing['type'],
             'url' => is_web_url($listing['url']) ? $listing['url'] : '',
             'description' => $description,
-            'image' => $listing['image'] ? (web_root() ?? '') . '/uploads/' . $listing['image'] : '',
+            'image' => $listing['image'] ? uploads_url() . '/' . $listing['image'] : '',
             'width' => $listing['image_width'],
             'height' => $listing['image_height'],
             'categories' => $paths,

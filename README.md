@@ -26,6 +26,17 @@ The admin panel can live in any folder:
 
 The rest of Acio must stay together, in a folder your web server can reach, because the images and styles are served from there.
 
+## Hiding Acio's folder
+
+Images are the only thing on your public pages that points to Acio's folder. To keep its name out of them, create a folder somewhere else and set both options in `config.php`:
+
+| Option | Meaning | Example |
+| --- | --- | --- |
+| `uploads_path` | Folder on the server | `__DIR__ . '/../images'` |
+| `uploads_url` | Web address of that same folder | `'/images'` |
+
+If you already have images, move them there too. On nginx, block PHP execution in that folder as well.
+
 ## Showing projects on your site
 
 Acio has no public page of its own: it provides the data and your site provides the design. The shortcodes are PHP functions that return clean HTML, with no styles or JavaScript.
@@ -115,7 +126,7 @@ The admin panel is in English. The text printed by the shortcodes can be in Engl
 
 ## Backups
 
-Keep the database (the `acio_…` tables), `config.php` and the `uploads/` folder.
+Keep the database (the `acio_…` tables), `config.php` and the images folder (`uploads/`, unless you changed it).
 
 ## Forgotten admin password
 

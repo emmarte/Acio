@@ -30,9 +30,14 @@ final class Images
             throw new \DomainException('The image has to be a GIF, PNG, JPG, WebP or AVIF.');
         }
         $name = bin2hex(random_bytes(8)) . '.' . $extension;
-        $target = UPLOADS . '/' . $name;
+        $folder = uploads_path();
+        // A folder outside Acio gets the same protection as the original one.
+        if (is_dir($folder) && !is_file("$folder/.htaccess")) {
+            @copy(ROOT . '/uploads/.htaccess', "$folder/.htaccess");
+        }
+        $target = "$folder/$name";
         if (!($uploaded ? @move_uploaded_file($source, $target) : @copy($source, $target))) {
-            throw new \DomainException('The image could not be saved: check the permissions of the uploads folder.');
+            throw new \DomainException('The image could not be saved: check the permissions of the images folder.');
         }
         chmod($target, 0644);
         return ['image' => $name, 'image_width' => $info[0], 'image_height' => $info[1]];
@@ -41,7 +46,7 @@ final class Images
     public static function delete(?string $name): void
     {
         if ($name !== null && $name !== '') {
-            @unlink(UPLOADS . '/' . basename($name));
+            @unlink(uploads_path() . '/' . basename($name));
         }
     }
 }

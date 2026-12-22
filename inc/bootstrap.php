@@ -6,9 +6,8 @@ namespace Acio;
 use Pdo\Mysql;
 use RuntimeException;
 
-const VERSION = '2.0.0';
+const VERSION = '2.1.0';
 const ROOT = __DIR__ . '/..';
-const UPLOADS = ROOT . '/uploads';
 
 require_once __DIR__ . '/Status.php';
 require_once __DIR__ . '/Repository.php';
@@ -74,6 +73,22 @@ function web_root(): ?string
         $path = $path === null ? null : rtrim($path, '/');
     }
     return $path;
+}
+
+/** Folder where the images are stored, without a trailing slash. */
+function uploads_path(): string
+{
+    $path = config()['uploads_path'] ?? null;
+    if ($path !== null && !isset(config()['uploads_url'])) {
+        throw new RuntimeException('uploads_path needs uploads_url too: set both in config.php.');
+    }
+    return rtrim($path ?? ROOT . '/uploads', '/');
+}
+
+/** Web address of that same folder, without a trailing slash. */
+function uploads_url(): string
+{
+    return rtrim(config()['uploads_url'] ?? (web_root() ?? '..') . '/uploads', '/');
 }
 
 /** Text printed by the shortcodes; with a value, changes the language first. */
