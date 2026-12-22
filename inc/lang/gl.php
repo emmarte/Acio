@@ -3,7 +3,7 @@ return [
     'months' => ['xan', 'feb', 'mar', 'abr', 'mai', 'xuñ', 'xul', 'ago', 'set', 'out', 'nov', 'dec'],
     'status' => ['active' => 'Activo', 'upcoming' => 'Próximo', 'closed' => 'Pechado'],
     'statuses' => ['active' => 'Activos', 'upcoming' => 'Próximos', 'closed' => 'Pechados'],
-    'orders' => ['name' => 'Por nome', 'newest' => 'Os máis novos', 'oldest' => 'Os máis antigos'],
+    'orders' => ['manual' => 'Orde da web', 'name' => 'Por nome', 'newest' => 'Os máis novos', 'oldest' => 'Os máis antigos'],
     'since' => 'Desde o %s',
     'opens' => 'Abre o %s',
     'until' => 'Ata o %s',

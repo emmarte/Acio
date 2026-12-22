@@ -39,5 +39,5 @@ if ($page === 'logout' && $post) {
     session_regenerate_id(true);
     redirect('./');
 }
-$pages = ['projects', 'project', 'categories', 'template', 'settings', 'two-factor'];
+$pages = ['projects', 'project', 'order', 'categories', 'template', 'settings', 'two-factor'];
 require __DIR__ . '/pages/' . (in_array($page, $pages, true) ? $page : 'projects') . '.php';

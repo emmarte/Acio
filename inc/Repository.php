@@ -234,10 +234,21 @@ final class Repository
         }
         $rows = $this->query(
             'SELECT l.* FROM {listings} l WHERE ' . implode(' AND ', $where)
-            . ' ORDER BY ' . (self::ORDERS[$order] ?? self::ORDERS['name']),
+            . ' ORDER BY ' . ($order === 'manual' ? $this->manualOrder() : self::ORDERS[$order] ?? self::ORDERS['name']),
             $params,
         )->fetchAll();
         return $this->withCategories($rows);
+    }
+
+    /** The order set by hand is a list of ids; projects that are not in it yet go last. */
+    private function manualOrder(): string
+    {
+        $ids = array_filter(array_map(intval(...), explode(',', $this->setting('manual_order'))));
+        if ($ids === []) {
+            return 'l.id';
+        }
+        $field = 'FIELD(l.id, ' . implode(', ', $ids) . ')';
+        return "$field = 0, $field, l.id";
     }
 
     public function listing(int $id): ?array

@@ -51,7 +51,14 @@ final class View
         '{dates}' => 'Opening and closing dates as a phrase',
     ];
 
-    private const array ORDERS = ['name', 'newest', 'oldest'];
+    public const array ORDERS = ['manual', 'name', 'newest', 'oldest'];
+
+    /** The order chosen in the admin panel. */
+    public static function defaultOrder(): string
+    {
+        $order = repo()->setting('order', 'name');
+        return in_array($order, self::ORDERS, true) ? $order : 'name';
+    }
 
     public static function date(?string $date): string
     {
@@ -64,8 +71,9 @@ final class View
 
     // -------------------------------------------------------------- Selection
 
-    public static function select(?string $status = null, ?int $category = null, string $order = 'name', ?int $limit = null, bool $filterable = true): array
+    public static function select(?string $status = null, ?int $category = null, ?string $order = null, ?int $limit = null, bool $filterable = true): array
     {
+        $order ??= self::defaultOrder();
         if (!in_array($order, self::ORDERS, true)) {
             throw new \InvalidArgumentException("Unknown order: $order");
         }
@@ -250,9 +258,12 @@ final class View
         return $html;
     }
 
-    public static function searchForm(string $order = 'name'): string
+    public static function searchForm(?string $order = null): string
     {
         $text = language();
+        $order ??= self::defaultOrder();
+        // The order set by hand is only offered on lists that start with it.
+        $orders = $order === 'manual' ? $text['orders'] : array_diff_key($text['orders'], ['manual' => '']);
         $chosen = input($_GET, 'a_order');
         $order = in_array($chosen, self::ORDERS, true) ? $chosen : $order;
         $html = '<form class="acio-search" method="get" role="search">';
@@ -263,7 +274,7 @@ final class View
         }
         $html .= '<input type="search" name="a_q" value="' . e(input($_GET, 'a_q')) . '" placeholder="' . e($text['search']) . '" aria-label="' . e($text['search']) . '">'
             . '<select name="a_order" aria-label="' . e($text['order']) . '">';
-        foreach ($text['orders'] as $value => $label) {
+        foreach ($orders as $value => $label) {
             $html .= '<option value="' . $value . '"' . ($value === $order ? ' selected' : '') . '>' . e($label) . '</option>';
         }
         return $html . '</select><button>' . e($text['search']) . '</button></form>';

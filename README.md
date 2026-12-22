@@ -85,7 +85,7 @@ They can be narrowed down and combined:
 | --- | --- |
 | `status` | `active`, `upcoming` or `closed`. Pending projects are never shown |
 | `category` | Category id, subcategories included |
-| `order` | `name`, `newest` or `oldest`. Give `acio_filters()` or `acio_search()` the same one, so their selector matches the list |
+| `order` | `manual`, `name`, `newest` or `oldest`. When omitted, the one chosen in the admin panel. If you set it on a list, give `acio_filters()` or `acio_search()` the same one, so their selector matches |
 | `limit` | Maximum number of projects |
 | `template` | HTML for each project, instead of the template from the admin panel |
 | `filterable` | With `false`, the list ignores the filters on the page |
@@ -124,6 +124,10 @@ The `example/` folder has a complete page built only with shortcodes. Copy it, c
 | `{dates}` | Both dates as a phrase |
 
 Anything inside `{?url}…{/url}` is only printed when that tag has content. It works with any tag.
+
+## Order
+
+**Projects → Order**, in the admin panel, decides the order of the lists: by name, newest first, oldest first or by hand, moving each project up or down. It applies to every shortcode that does not set its own `order`. Projects without an opening date go last when sorting by date, and new projects go last when sorting by hand.
 
 ## Statuses
 

@@ -41,6 +41,7 @@ if (array_sum($counts) === 0): ?>
   <div class="search">
     <label class="cell field"><span class="mono">Search</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Name, subtitle, address or description"></label>
     <button class="tab mono go">Search</button>
+    <a class="tab mono" href="?p=order">Order</a>
   </div>
 </form>
 <?php if ($listings === []): ?>

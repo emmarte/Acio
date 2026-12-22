@@ -4,7 +4,7 @@ return [
     'months' => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
     'status' => ['active' => 'Active', 'upcoming' => 'Upcoming', 'closed' => 'Closed'],
     'statuses' => ['active' => 'Active', 'upcoming' => 'Upcoming', 'closed' => 'Closed'],
-    'orders' => ['name' => 'By name', 'newest' => 'Newest first', 'oldest' => 'Oldest first'],
+    'orders' => ['manual' => 'Site order', 'name' => 'By name', 'newest' => 'Newest first', 'oldest' => 'Oldest first'],
     'since' => 'Since %s',
     'opens' => 'Opens %s',
     'until' => 'Until %s',
