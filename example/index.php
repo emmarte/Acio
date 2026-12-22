@@ -6,7 +6,7 @@ $h = fn(string $text): string => htmlspecialchars($text, ENT_QUOTES);
 
 // The pixel button only appears when a project has no image, which is why this
 // list is built with acio_data() instead of a template.
-$button = fn(array $p): string => '<span class="acio-button acio-c' . $p['id'] % 5 . '"><span>' . $h($p['subject']) . '</span></span>';
+$button = fn(array $p): string => '<span class="acio-button acio-c' . $p['id'] % 5 . '"><span>' . $h($p['name']) . '</span></span>';
 $projects = acio_data(filterable: true);
 ?>
 <!DOCTYPE html>
@@ -41,7 +41,7 @@ $projects = acio_data(filterable: true);
     <article class="acio-card" id="p<?= $p['id'] ?>">
       <div class="acio-pic"><?php if ($p['image'] !== ''): ?><img src="<?= $h($p['image']) ?>" alt=""><?php else: ?><?= $button($p) ?><?php endif ?></div>
       <div class="acio-body"><?= acio_project($p['id'], '<h3>{link}</h3>
-        <p class="acio-meta">{type}{?title} · {title}{/title}</p>
+        <p class="acio-meta">{type}{?subtitle} · {subtitle}{/subtitle}</p>
         {?description}<div class="acio-desc">{description}</div>{/description}
         <p class="acio-foot"><span class="acio-badge acio-{class}">{status}</span> {dates}</p>
         {?categories}<p class="acio-cats">{categories}</p>{/categories}') ?></div>

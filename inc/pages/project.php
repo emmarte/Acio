@@ -34,7 +34,7 @@ if ($post) {
         }
     }
     if ($listing['subject'] === '') {
-        $errors[] = 'The subject is missing.';
+        $errors[] = 'The name is missing.';
     }
     if ($listing['url'] !== '' && !is_web_url($listing['url'])) {
         $errors[] = 'The address has to start with http:// or https://.';
@@ -84,8 +84,8 @@ heading($id === null ? 'Add project' : $saved['subject']);
 <form method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
   <div class="cells fields">
-    <label class="cell field"><span class="mono">Subject</span><input name="subject" maxlength="255" value="<?= e($listing['subject']) ?>" required></label>
-    <label class="cell field"><span class="mono">Site title, optional</span><input name="title" maxlength="255" value="<?= e($listing['title']) ?>"></label>
+    <label class="cell field"><span class="mono">Name</span><input name="subject" maxlength="255" value="<?= e($listing['subject']) ?>" required></label>
+    <label class="cell field"><span class="mono">Subtitle, optional</span><input name="title" maxlength="255" value="<?= e($listing['title']) ?>"></label>
     <label class="cell field"><span class="mono">Type</span><input name="type" maxlength="100" list="types" placeholder="Website, archive, tool, blog…" value="<?= e($listing['type']) ?>"></label>
     <label class="cell field"><span class="mono">Status</span><select name="status">
       <?php foreach (Status::cases() as $case): ?><option value="<?= $case->slug() ?>"<?= $case === $listing['status'] ? ' selected' : '' ?>><?= $case->label() ?><?= $case === Status::Pending ? ' (not shown on the site)' : '' ?></option><?php endforeach ?>

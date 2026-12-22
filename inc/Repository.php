@@ -61,8 +61,8 @@ final class Repository
             ) $options",
             "CREATE TABLE IF NOT EXISTS {listings} (
                 id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
-                subject VARCHAR(255) NOT NULL,
-                title VARCHAR(255) NOT NULL DEFAULT '',
+                subject VARCHAR(255) NOT NULL, -- shown as the name
+                title VARCHAR(255) NOT NULL DEFAULT '', -- shown as the subtitle
                 type VARCHAR(100) NOT NULL DEFAULT '',
                 url VARCHAR(500) NOT NULL DEFAULT '',
                 description TEXT NOT NULL,

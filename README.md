@@ -107,11 +107,12 @@ The `example/` folder has a complete page built only with shortcodes. Copy it, c
 | Tag | Content |
 | --- | --- |
 | `{id}` | Project id |
-| `{subject}` | Subject |
-| `{title}` | Site title |
+| `{name}` | Name |
+| `{subtitle}` | Subtitle |
 | `{type}` | Type of site |
-| `{url}` | Web address |
-| `{link}` | Subject linked to the address, or just the subject if there is none |
+| `{url}` | Full web address, for links |
+| `{address}` | Web address without `https://` or `www`, for reading |
+| `{link}` | Name linked to the address, or just the name if there is none |
 | `{description}` | Description |
 | `{image}` | Full `<img>` tag, or nothing if there is no image |
 | `{image-path}` | Just the path of the image |

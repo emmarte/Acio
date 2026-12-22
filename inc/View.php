@@ -23,6 +23,7 @@ final class View
         <li class="acio-project acio-{class}">
           {image}
           <h3>{link}</h3>
+          {?subtitle}<p>{subtitle}</p>{/subtitle}
           {?description}<div>{description}</div>{/description}
           <p>{status}{?dates} · {dates}{/dates}</p>
           {?categories}<p>{categories}</p>{/categories}
@@ -31,11 +32,12 @@ final class View
 
     public const array TAGS = [
         '{id}' => 'Project id',
-        '{subject}' => 'Subject',
-        '{title}' => 'Site title',
+        '{name}' => 'Name',
+        '{subtitle}' => 'Subtitle',
         '{type}' => 'Type of site',
-        '{url}' => 'Web address',
-        '{link}' => 'Subject linked to the address, or just the subject if there is none',
+        '{url}' => 'Full web address, for links',
+        '{address}' => 'Web address without https:// or www, for reading',
+        '{link}' => 'Name linked to the address, or just the name if there is none',
         '{description}' => 'Description',
         '{image}' => 'Full <img> tag, or nothing if there is no image',
         '{image-path}' => 'Just the path of the image',
@@ -125,10 +127,11 @@ final class View
         }
         return [
             'id' => $listing['id'],
-            'subject' => $listing['subject'],
-            'title' => $listing['title'],
+            'name' => $listing['subject'],
+            'subtitle' => $listing['title'],
             'type' => $listing['type'],
             'url' => is_web_url($listing['url']) ? $listing['url'] : '',
+            'address' => is_web_url($listing['url']) ? short_address($listing['url']) : '',
             'description' => $description,
             'image' => $listing['image'] ? uploads_url() . '/' . $listing['image'] : '',
             'width' => $listing['image_width'],
@@ -164,11 +167,15 @@ final class View
         $closed = self::date($data['closed']);
         $tags = [
             '{id}' => (string) $data['id'],
-            '{subject}' => e($data['subject']),
-            '{title}' => e($data['title']),
+            '{name}' => e($data['name']),
+            '{subtitle}' => e($data['subtitle']),
+            '{address}' => e($data['address']),
+            // Names these two had before 2.5.
+            '{subject}' => e($data['name']),
+            '{title}' => e($data['subtitle']),
             '{type}' => e($data['type']),
             '{url}' => e($data['url']),
-            '{link}' => $data['url'] !== '' ? '<a href="' . e($data['url']) . '">' . e($data['subject']) . '</a>' : e($data['subject']),
+            '{link}' => $data['url'] !== '' ? '<a href="' . e($data['url']) . '">' . e($data['name']) . '</a>' : e($data['name']),
             '{description}' => $data['description'],
             '{image}' => $data['image'] !== ''
                 ? '<img src="' . e($data['image']) . '" width="' . e($data['width']) . '" height="' . e($data['height']) . '" loading="lazy" alt="">'

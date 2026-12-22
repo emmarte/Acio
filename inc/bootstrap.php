@@ -6,7 +6,7 @@ namespace Acio;
 use Pdo\Mysql;
 use RuntimeException;
 
-const VERSION = '2.4.1';
+const VERSION = '2.5.0';
 const ROOT = __DIR__ . '/..';
 
 require_once __DIR__ . '/Status.php';
@@ -120,6 +120,12 @@ function input(array $source, string $key, string $default = ''): string
 {
     $value = $source[$key] ?? $default;
     return is_string($value) ? trim($value) : $default;
+}
+
+/** A web address as people write it: no protocol, no www, no trailing slash. */
+function short_address(string $url): string
+{
+    return rtrim(preg_replace('#^https?://(www\.)?#i', '', $url), '/');
 }
 
 function is_web_url(string $url): bool

@@ -39,7 +39,7 @@ if (array_sum($counts) === 0): ?>
 <form class="cells" method="get">
   <?php if ($status !== null): ?><input type="hidden" name="status" value="<?= $status->slug() ?>"><?php endif ?>
   <div class="search">
-    <label class="cell field"><span class="mono">Search</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Subject, title, address or description"></label>
+    <label class="cell field"><span class="mono">Search</span><input type="search" name="q" value="<?= e($search) ?>" placeholder="Name, subtitle, address or description"></label>
     <button class="tab mono go">Search</button>
   </div>
 </form>

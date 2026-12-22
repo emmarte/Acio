@@ -5,7 +5,7 @@ namespace Acio;
 
 $fields = [
     'template_header' => ['Before the list', View::DEFAULT_HEADER, 2],
-    'template' => ['Each project', View::DEFAULT_TEMPLATE, 11],
+    'template' => ['Each project', View::DEFAULT_TEMPLATE, 12],
     'template_footer' => ['After the list', View::DEFAULT_FOOTER, 2],
 ];
 if ($post) {
