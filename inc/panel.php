@@ -29,6 +29,7 @@ if (!$installed) {
     return;
 }
 $page = input($_GET, 'p', 'projects');
+$twoFactor = new TwoFactor($repo);
 if (!logged_in()) {
     require __DIR__ . '/pages/login.php';
     return;
@@ -38,5 +39,5 @@ if ($page === 'logout' && $post) {
     session_regenerate_id(true);
     redirect('./');
 }
-$pages = ['projects', 'project', 'categories', 'template', 'settings'];
+$pages = ['projects', 'project', 'categories', 'template', 'settings', 'two-factor'];
 require __DIR__ . '/pages/' . (in_array($page, $pages, true) ? $page : 'projects') . '.php';

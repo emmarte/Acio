@@ -25,8 +25,7 @@ if ($problem === '' && $post) {
         $repo->saveSettings([
             'admin_hash' => password_hash($password, PASSWORD_DEFAULT),
         ]);
-        session_regenerate_id(true);
-        $_SESSION['key'] = session_key($repo->setting('admin_hash'));
+        log_in();
         flash('Installed. You can add your first project now.');
         redirect('./');
     }

@@ -14,8 +14,7 @@ if ($post && isset($_POST['new_password'])) {
         flash('The two new passwords do not match.', 'error');
     } else {
         $repo->saveSettings(['admin_hash' => password_hash($new, PASSWORD_DEFAULT)]);
-        session_regenerate_id(true);
-        $_SESSION['key'] = session_key($repo->setting('admin_hash'));
+        log_in();
         flash('Password changed. Any other sessions have been closed.');
     }
     redirect('?p=settings');
@@ -40,6 +39,15 @@ heading('Settings');
   </div>
   <div class="cells"><div class="cell actions"><?= button('Save') ?></div></div>
 </form>
+<div class="cells"><div class="cell pad"><h2>Two-factor authentication</h2>
+<?php if ($twoFactor->enabled()): $left = count($twoFactor->recoveryCodes()); ?>
+<p>It is on: the panel asks for a code from your authenticator app after the password. You have <?= $left ?> unused recovery <?= $left === 1 ? 'code' : 'codes' ?>.</p>
+<a class="link" href="?p=two-factor">Turn it off</a>
+<?php else: ?>
+<p>It is off. Turn it on so that knowing the password is not enough to get in.</p>
+<a class="btn" href="?p=two-factor">Set it up</a>
+<?php endif ?>
+</div></div>
 <div class="cells"><div class="cell pad"><h2>Admin password</h2></div></div>
 <form method="post">
   <?= csrf_field() ?>

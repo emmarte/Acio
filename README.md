@@ -26,6 +26,14 @@ The admin panel can live in any folder:
 
 The rest of Acio must stay together, in a folder your web server can reach, because the images and styles are served from there.
 
+## Two-factor authentication
+
+Turn it on in **Settings**. After the password, the admin panel will ask for a 6-digit code from any authenticator app. The QR code is drawn on your own server, and you get eight recovery codes that work once each.
+
+If you lose both your phone and the codes, delete the `totp_secret` row from the `acio_settings` table.
+
+For single sign-on, put a service such as Cloudflare Access in front of the admin folder.
+
 ## Hiding Acio's folder
 
 Images are the only thing on your public pages that points to Acio's folder. To keep its name out of them, create a folder somewhere else and set both options in `config.php`:

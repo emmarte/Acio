@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Acio;
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/TwoFactor.php';
 
 function start_session(): void
 {
@@ -35,15 +36,23 @@ function check_csrf(): void
     }
 }
 
-/** The session stops being valid as soon as the password changes. */
+/** The session stops being valid as soon as the password or the two-factor secret change. */
 function logged_in(): bool
 {
-    return hash_equals(session_key(repo()->setting('admin_hash')), $_SESSION['key'] ?? '');
+    return hash_equals(session_key(), $_SESSION['key'] ?? '');
 }
 
-function session_key(string $hash): string
+function session_key(): string
 {
-    return hash('sha256', "acio|$hash");
+    return hash('sha256', 'acio|' . repo()->setting('admin_hash') . '|' . repo()->setting('totp_secret'));
+}
+
+/** Marks this session as logged in, under a new id. */
+function log_in(): void
+{
+    session_regenerate_id(true);
+    unset($_SESSION['pending'], $_SESSION['pending_until']);
+    $_SESSION['key'] = session_key();
 }
 
 function flash(string $message, string $kind = 'ok'): void
