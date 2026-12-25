@@ -83,7 +83,7 @@ They can be narrowed down and combined:
 
 | Option | Meaning |
 | --- | --- |
-| `status` | `active`, `upcoming` or `closed`. Pending projects are never shown |
+| `status` | `active`, `upcoming` or `closed`. Private projects are never shown |
 | `category` | Category id, subcategories included |
 | `order` | `manual`, `name`, `newest` or `oldest`. When omitted, the one chosen in the admin panel. If you set it on a list, give `acio_filters()` or `acio_search()` the same one, so their selector matches |
 | `limit` | Maximum number of projects |
@@ -133,7 +133,7 @@ Anything inside `{?url}…{/url}` is only printed when that tag has content. It 
 
 | Status | Meaning |
 | --- | --- |
-| Pending | A draft: only visible in the admin panel |
+| Private | Only visible in the admin panel |
 | Upcoming | Announced, but not open yet |
 | Active | Open |
 | Closed | Finished or offline, kept for the record |

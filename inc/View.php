@@ -88,7 +88,7 @@ final class View
         return $limit === null ? $listings : array_slice($listings, 0, max(0, $limit));
     }
 
-    /** One project, if it exists and is not pending. */
+    /** One project, if it exists and is not private. */
     public static function one(int $id): array
     {
         $listing = repo()->listing($id);
