@@ -89,7 +89,7 @@ function page_top(string $title, string $active = ''): void
 <link rel="icon" href="<?= e(asset('assets/icon.svg')) ?>" type="image/svg+xml">
 <link rel="icon" href="<?= e(asset('assets/icon.png')) ?>" type="image/png" sizes="180x180">
 <link rel="apple-touch-icon" href="<?= e(asset('assets/icon.png')) ?>">
-<link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>?v=<?= VERSION ?>">
+<link rel="stylesheet" href="<?= e(asset('assets/admin.css')) ?>?v=<?= filemtime(dirname(__DIR__) . '/assets/admin.css') ?>">
 </head>
 <body>
 <div class="frame">
@@ -139,5 +139,10 @@ function button(string $label): string
 
 function page_bottom(): void
 {
-    echo "</main>\n</div>\n</body>\n</html>\n";
+    echo "</main>\n";
+    // Only inside the panel: the log in page does not tell anyone the version.
+    if (isset($_SESSION['key'])) {
+        echo '<footer class="foot mono"><a href="https://github.com/emmarte/acio/releases">Acio ' . VERSION . "</a></footer>\n";
+    }
+    echo "</div>\n</body>\n</html>\n";
 }
