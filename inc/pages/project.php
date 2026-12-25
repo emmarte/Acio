@@ -23,7 +23,7 @@ if ($post) {
             $errors[] = "One of the fields is longer than $max characters.";
         }
     }
-    $listing['status'] = Status::fromSlug(input($_POST, 'status')) ?? Status::Pending;
+    $listing['status'] = Status::fromSlug(input($_POST, 'status')) ?? Status::Private;
     $listing['categories'] = array_map(intval(...), array_filter((array) ($_POST['categories'] ?? []), is_string(...)));
     foreach (['opened', 'closed'] as $field) {
         $date = input($_POST, $field);
@@ -88,7 +88,7 @@ heading($id === null ? 'Add project' : $saved['subject']);
     <label class="cell field"><span class="mono">Subtitle, optional</span><input name="title" maxlength="255" value="<?= e($listing['title']) ?>"></label>
     <label class="cell field"><span class="mono">Type</span><input name="type" maxlength="100" list="types" placeholder="Website, archive, tool, blog…" value="<?= e($listing['type']) ?>"></label>
     <label class="cell field"><span class="mono">Status</span><select name="status">
-      <?php foreach (Status::cases() as $case): ?><option value="<?= $case->slug() ?>"<?= $case === $listing['status'] ? ' selected' : '' ?>><?= $case->label() ?><?= $case === Status::Pending ? ' (not shown on the site)' : '' ?></option><?php endforeach ?>
+      <?php foreach (Status::cases() as $case): ?><option value="<?= $case->slug() ?>"<?= $case === $listing['status'] ? ' selected' : '' ?>><?= $case->label() ?><?= $case === Status::Private ? ' (not shown on the site)' : '' ?></option><?php endforeach ?>
     </select></label>
     <label class="cell field wide"><span class="mono">Address, blank if it is gone</span><input name="url" type="url" maxlength="500" placeholder="https://" value="<?= e($listing['url']) ?>"></label>
     <label class="cell field"><span class="mono">Opening date</span><input type="date" name="opened" value="<?= e($listing['opened']) ?>"></label>
